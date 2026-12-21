@@ -298,11 +298,11 @@ namespace NZFTC_EmployeeSystem.Views
                 foreach (var training in _allTrainings)
                 {
                     csv.AppendLine($"{training.Id}," +
-                                  $"\"{training.TrainingType}\"," +
-                                  $"\"{training.Status}\"," +
+                                  $"\"{CsvText.Escape(training.TrainingType)}\"," +
+                                  $"\"{CsvText.Escape(training.Status)}\"," +
                                   $"{(training.CompletedDate.HasValue ? training.CompletedDate.Value.ToString("dd/MM/yyyy") : "")}," +
-                                  $"\"{training.SignedOffByUser?.Username ?? ""}\"," +
-                                  $"\"{training.Notes ?? ""}\"");
+                                  $"\"{CsvText.Escape(training.SignedOffByUser?.Username ?? "")}\"," +
+                                  $"\"{CsvText.Escape(training.Notes ?? "")}\"");
                 }
 
                 // Get the user's Downloads folder

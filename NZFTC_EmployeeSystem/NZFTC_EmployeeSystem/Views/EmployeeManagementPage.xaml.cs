@@ -870,12 +870,12 @@ namespace NZFTC_EmployeeSystem.Views
                     foreach (var emp in employees)
                     {
                         csv.AppendLine($"{emp.Id}," +
-                                      $"\"{emp.FirstName}\"," +
-                                      $"\"{emp.LastName}\"," +
-                                      $"\"{emp.Email}\"," +
-                                      $"\"{emp.PhoneNumber ?? ""}\"," +
-                                      $"\"{emp.JobTitle ?? ""}\"," +
-                                      $"\"{emp.Department?.Name ?? ""}\"," +
+                                      $"\"{CsvText.Escape(emp.FirstName)}\"," +
+                                      $"\"{CsvText.Escape(emp.LastName)}\"," +
+                                      $"\"{CsvText.Escape(emp.Email)}\"," +
+                                      $"\"{CsvText.Escape(emp.PhoneNumber ?? "")}\"," +
+                                      $"\"{CsvText.Escape(emp.JobTitle ?? "")}\"," +
+                                      $"\"{CsvText.Escape(emp.Department?.Name ?? "")}\"," +
                                       $"{emp.HireDate:dd/MM/yyyy}," +
                                       $"{emp.Salary:F2}," +
                                       $"{emp.IsActive}");
@@ -1372,12 +1372,12 @@ namespace NZFTC_EmployeeSystem.Views
                     foreach (var t in trainings)
                     {
                         csv.AppendLine($"{t.Id}," +
-                                      $"\"{t.Employee?.FullName ?? "Unknown"}\"," +
-                                      $"\"{t.TrainingType}\"," +
-                                      $"\"{t.Status}\"," +
+                                      $"\"{CsvText.Escape(t.Employee?.FullName ?? "Unknown")}\"," +
+                                      $"\"{CsvText.Escape(t.TrainingType)}\"," +
+                                      $"\"{CsvText.Escape(t.Status)}\"," +
                                       $"{(t.CompletedDate.HasValue ? t.CompletedDate.Value.ToString("dd/MM/yyyy") : "")}," +
-                                      $"\"{t.SignedOffByUser?.Username ?? ""}\"," +
-                                      $"\"{t.Notes ?? ""}\"");
+                                      $"\"{CsvText.Escape(t.SignedOffByUser?.Username ?? "")}\"," +
+                                      $"\"{CsvText.Escape(t.Notes ?? "")}\"");
                     }
 
                     string downloadsPath = System.IO.Path.Combine(

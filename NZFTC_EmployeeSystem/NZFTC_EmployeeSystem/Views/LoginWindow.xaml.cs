@@ -206,7 +206,7 @@ namespace NZFTC_EmployeeSystem.Views
         private void SignIn_Click(object sender, RoutedEventArgs e)
         {
             string username = UserNameBox.Text.Trim();
-            string password = PasswordBox.Password.Trim();
+            string password = PasswordBox.Password; // not trimmed: passwords are saved exactly as typed
 
             if (string.IsNullOrEmpty(username) || string.IsNullOrEmpty(password))
             {

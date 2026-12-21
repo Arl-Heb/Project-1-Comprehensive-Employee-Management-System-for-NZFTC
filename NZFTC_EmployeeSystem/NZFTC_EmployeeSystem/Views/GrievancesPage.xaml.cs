@@ -404,8 +404,8 @@ namespace NZFTC_EmployeeSystem.Views
                     foreach (var g in grievances)
                     {
                         var line = _currentUser.Role == "Admin"
-                            ? $"{g.Id},\"{EscapeCsv(g.Employee?.FullName ?? "N/A")}\",\"{EscapeCsv(g.GrievanceType)}\",\"{EscapeCsv(g.Title)}\",\"{EscapeCsv(g.IncidentDates ?? "Not specified")}\",\"{EscapeCsv(g.Description)}\",{g.Status},{g.RequestDate:dd/MM/yyyy},\"{EscapeCsv(g.AdminResponse ?? "No response yet")}\",{(g.ResolvedDate.HasValue ? g.ResolvedDate.Value.ToString("dd/MM/yyyy") : "Not resolved")}"
-                            : $"{g.Id},\"{EscapeCsv(g.GrievanceType)}\",\"{EscapeCsv(g.Title)}\",\"{EscapeCsv(g.IncidentDates ?? "Not specified")}\",\"{EscapeCsv(g.Description)}\",{g.Status},{g.RequestDate:dd/MM/yyyy},\"{EscapeCsv(g.AdminResponse ?? "No response yet")}\",{(g.ResolvedDate.HasValue ? g.ResolvedDate.Value.ToString("dd/MM/yyyy") : "Not resolved")}";
+                            ? $"{g.Id},\"{CsvText.Escape(g.Employee?.FullName ?? "N/A")}\",\"{CsvText.Escape(g.GrievanceType)}\",\"{CsvText.Escape(g.Title)}\",\"{CsvText.Escape(g.IncidentDates ?? "Not specified")}\",\"{CsvText.Escape(g.Description)}\",{g.Status},{g.RequestDate:dd/MM/yyyy},\"{CsvText.Escape(g.AdminResponse ?? "No response yet")}\",{(g.ResolvedDate.HasValue ? g.ResolvedDate.Value.ToString("dd/MM/yyyy") : "Not resolved")}"
+                            : $"{g.Id},\"{CsvText.Escape(g.GrievanceType)}\",\"{CsvText.Escape(g.Title)}\",\"{CsvText.Escape(g.IncidentDates ?? "Not specified")}\",\"{CsvText.Escape(g.Description)}\",{g.Status},{g.RequestDate:dd/MM/yyyy},\"{CsvText.Escape(g.AdminResponse ?? "No response yet")}\",{(g.ResolvedDate.HasValue ? g.ResolvedDate.Value.ToString("dd/MM/yyyy") : "Not resolved")}";
 
                         csv.AppendLine(line);
                     }
@@ -427,16 +427,6 @@ namespace NZFTC_EmployeeSystem.Views
                         MessageBoxImage.Error);
                 }
             }
-        }
-
-        // Helper method to escape CSV special characters
-        private string EscapeCsv(string value)
-        {
-            if (string.IsNullOrEmpty(value))
-                return "";
-
-            // Replace quotes with double quotes and handle line breaks
-            return value.Replace("\"", "\"\"").Replace("\r\n", " ").Replace("\n", " ").Replace("\r", " ");
         }
 
         // Show information dialog about grievances in NZ context

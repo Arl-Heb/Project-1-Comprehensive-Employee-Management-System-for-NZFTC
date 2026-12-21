@@ -1,4 +1,13 @@
 ######################################################################
+Running it
+######################################################################
+
+- Open NZFTC_EmployeeSystem/NZFTC_EmployeeSystem.sln in Visual Studio 2022 (needs .NET 9)
+- Press Start. employee.db is created in the project folder on first run
+- Demo logins: admin / admin123 and trainer / password123
+- Delete employee.db to reset to the starting data
+
+######################################################################
 This file contains all information about the Employee Management System
 ######################################################################
 

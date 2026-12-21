@@ -58,7 +58,7 @@ namespace NZFTC_EmployeeSystem.Views
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    $"Error loading departments: {ex.Message}\n\nPlease ensure the database exists.",
+                    $"Error loading departments: {ErrorLog.Write(ex)}\n\nPlease ensure the database exists.",
                     "Database Error",
                     MessageBoxButton.OK,
                     MessageBoxImage.Error
@@ -101,7 +101,7 @@ namespace NZFTC_EmployeeSystem.Views
                 catch (Exception ex)
                 {
                     MessageBox.Show(
-                        $"Error loading employees: {ex.Message}",
+                        $"Error loading employees: {ErrorLog.Write(ex)}",
                         "Database Error",
                         MessageBoxButton.OK,
                         MessageBoxImage.Error
@@ -191,7 +191,7 @@ namespace NZFTC_EmployeeSystem.Views
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    $"Error adding department: {ex.Message}",
+                    $"Error adding department: {ErrorLog.Write(ex)}",
                     "Database Error",
                     MessageBoxButton.OK,
                     MessageBoxImage.Error
@@ -281,7 +281,7 @@ namespace NZFTC_EmployeeSystem.Views
                 catch (Exception ex)
                 {
                     MessageBox.Show(
-                        $"Error deleting department: {ex.Message}",
+                        $"Error deleting department: {ErrorLog.Write(ex)}",
                         "Database Error",
                         MessageBoxButton.OK,
                         MessageBoxImage.Error

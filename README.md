@@ -6,6 +6,10 @@ Running it
 - Press Start. employee.db is created in the project folder on first run
 - Demo logins: admin / admin123 and trainer / password123
 - Delete employee.db to reset to the starting data
+- Sign-in locks for 30 seconds after 5 wrong passwords
+- Error details are written to %LOCALAPPDATA%\NZFTC\error.log instead of the pop-ups
+- Tests: dotnet test NZFTC_EmployeeSystem/NZFTC_EmployeeSystem.Tests (GitHub Actions also runs them and builds the app)
+- CHECKLIST.md is the list to go through before merging changes
 
 ######################################################################
 This file contains all information about the Employee Management System

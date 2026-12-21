@@ -170,7 +170,7 @@ namespace NZFTC_EmployeeSystem.Views
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    $"An error occurred while submitting your grievance:\n{ex.Message}",
+                    $"An error occurred while submitting your grievance:\n{ErrorLog.Write(ex)}",
                     "Submission Error",
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
@@ -240,7 +240,7 @@ namespace NZFTC_EmployeeSystem.Views
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    $"An error occurred while saving the response:\n{ex.Message}",
+                    $"An error occurred while saving the response:\n{ErrorLog.Write(ex)}",
                     "Save Error",
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
@@ -297,7 +297,7 @@ namespace NZFTC_EmployeeSystem.Views
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    $"An error occurred while closing the grievance:\n{ex.Message}",
+                    $"An error occurred while closing the grievance:\n{ErrorLog.Write(ex)}",
                     "Close Error",
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
@@ -332,7 +332,7 @@ namespace NZFTC_EmployeeSystem.Views
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    $"An error occurred while exporting grievances:\n{ex.Message}",
+                    $"An error occurred while exporting grievances:\n{ErrorLog.Write(ex)}",
                     "Export Error",
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
@@ -367,7 +367,7 @@ namespace NZFTC_EmployeeSystem.Views
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    $"An error occurred while exporting grievances:\n{ex.Message}",
+                    $"An error occurred while exporting grievances:\n{ErrorLog.Write(ex)}",
                     "Export Error",
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
@@ -421,7 +421,7 @@ namespace NZFTC_EmployeeSystem.Views
                 catch (Exception ex)
                 {
                     MessageBox.Show(
-                        $"Failed to save the file:\n{ex.Message}",
+                        $"Failed to save the file:\n{ErrorLog.Write(ex)}",
                         "Save Error",
                         MessageBoxButton.OK,
                         MessageBoxImage.Error);

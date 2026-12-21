@@ -43,7 +43,7 @@ namespace NZFTC_EmployeeSystem.Views
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    $"Error initializing Holidays page: {ex.Message}\n\nPlease contact your system administrator.",
+                    $"Error initializing Holidays page: {ErrorLog.Write(ex)}\n\nPlease contact your system administrator.",
                     "Initialization Error",
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
@@ -180,7 +180,7 @@ namespace NZFTC_EmployeeSystem.Views
             {
                 // If something goes wrong, show an error message for feedback purposes
                 MessageBox.Show(
-                    $"Error loading holidays: {ex.Message}\n\nPlease ensure the database exists and is accessible.",
+                    $"Error loading holidays: {ErrorLog.Write(ex)}\n\nPlease ensure the database exists and is accessible.",
                     "Database Error",
                     MessageBoxButton.OK,
                     MessageBoxImage.Error
@@ -253,7 +253,7 @@ namespace NZFTC_EmployeeSystem.Views
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    $"Error toggling form: {ex.Message}",
+                    $"Error toggling form: {ErrorLog.Write(ex)}",
                     "Error",
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
@@ -388,7 +388,7 @@ namespace NZFTC_EmployeeSystem.Views
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    $"Error adding holiday: {ex.Message}\n\nPlease try again or contact your system administrator.",
+                    $"Error adding holiday: {ErrorLog.Write(ex)}\n\nPlease try again or contact your system administrator.",
                     "Database Error",
                     MessageBoxButton.OK,
                     MessageBoxImage.Error
@@ -513,7 +513,7 @@ namespace NZFTC_EmployeeSystem.Views
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    $"Error deleting holiday: {ex.Message}\n\nThe holiday may be referenced by other records.",
+                    $"Error deleting holiday: {ErrorLog.Write(ex)}\n\nThe holiday may be referenced by other records.",
                     "Database Error",
                     MessageBoxButton.OK,
                     MessageBoxImage.Error
@@ -544,7 +544,7 @@ namespace NZFTC_EmployeeSystem.Views
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    $"Error navigating to Leave Management: {ex.Message}\n\nPlease use the sidebar menu to navigate.",
+                    $"Error navigating to Leave Management: {ErrorLog.Write(ex)}\n\nPlease use the sidebar menu to navigate.",
                     "Navigation Error",
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);

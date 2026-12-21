@@ -34,7 +34,7 @@ namespace NZFTC_EmployeeSystem
             {
                 // Only show error if database initialization fails
                 MessageBox.Show(
-                    $"Failed to initialize database:\n{ex.Message}",
+                    $"Failed to initialize database:\n{ErrorLog.Write(ex)}",
                     "Database Error",
                     MessageBoxButton.OK,
                     MessageBoxImage.Error

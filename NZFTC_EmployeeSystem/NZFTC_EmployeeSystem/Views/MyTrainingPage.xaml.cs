@@ -68,7 +68,7 @@ namespace NZFTC_EmployeeSystem.Views
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    $"Error loading your training records: {ex.Message}",
+                    $"Error loading your training records: {ErrorLog.Write(ex)}",
                     "Database Error",
                     MessageBoxButton.OK,
                     MessageBoxImage.Error
@@ -195,7 +195,7 @@ namespace NZFTC_EmployeeSystem.Views
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    $"Error updating training status: {ex.Message}\n\n" +
+                    $"Error updating training status: {ErrorLog.Write(ex)}\n\n" +
                     "Please try again or contact your supervisor.",
                     "Database Error",
                     MessageBoxButton.OK,
@@ -232,7 +232,7 @@ namespace NZFTC_EmployeeSystem.Views
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    $"Error searching training: {ex.Message}",
+                    $"Error searching training: {ErrorLog.Write(ex)}",
                     "Search Error",
                     MessageBoxButton.OK,
                     MessageBoxImage.Error
@@ -328,7 +328,7 @@ namespace NZFTC_EmployeeSystem.Views
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    $"Error exporting training records: {ex.Message}",
+                    $"Error exporting training records: {ErrorLog.Write(ex)}",
                     "Export Error",
                     MessageBoxButton.OK,
                     MessageBoxImage.Error

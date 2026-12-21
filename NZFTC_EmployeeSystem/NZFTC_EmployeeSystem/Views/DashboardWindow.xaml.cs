@@ -601,7 +601,7 @@ namespace NZFTC_EmployeeSystem.Views
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    $"Error loading My Training page: {ex.Message}",
+                    $"Error loading My Training page: {ErrorLog.Write(ex)}",
                     "Error",
                     MessageBoxButton.OK,
                     MessageBoxImage.Error

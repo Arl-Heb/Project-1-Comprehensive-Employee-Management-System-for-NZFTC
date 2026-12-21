@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFramework>net9.0</TargetFramework>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<IsPackable>false</IsPackable>
+	</PropertyGroup>
+
+	<!-- The app itself is WPF (Windows only), so the plain classes are compiled in directly -->
+	<ItemGroup>
+		<Compile Include="..\NZFTC_EmployeeSystem\CsvText.cs" Link="CsvText.cs" />
+		<Compile Include="..\NZFTC_EmployeeSystem\LoginThrottle.cs" Link="LoginThrottle.cs" />
+		<Compile Include="..\NZFTC_EmployeeSystem\ErrorLog.cs" Link="ErrorLog.cs" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+		<PackageReference Include="xunit" Version="2.9.3" />
+		<PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
+	</ItemGroup>
+
+</Project>

@@ -53,7 +53,7 @@ namespace NZFTC_EmployeeSystem.Views
             {
                 // If page breaks during load, show error and offer reload
                 var result = MessageBox.Show(
-                    $"Error loading payroll page:\n{ex.Message}\n\nWould you like to reload the page?",
+                    $"Error loading payroll page:\n{ErrorLog.Write(ex)}\n\nWould you like to reload the page?",
                     "Page Load Error",
                     MessageBoxButton.YesNo,
                     MessageBoxImage.Error);
@@ -157,7 +157,7 @@ namespace NZFTC_EmployeeSystem.Views
             {
                 
                 MessageBox.Show(
-                    $"Note: Unable to auto-generate payslips.\n{ex.Message}",
+                    $"Note: Unable to auto-generate payslips.\n{ErrorLog.Write(ex)}",
                     "Payroll Notice",
                     MessageBoxButton.OK,
                     MessageBoxImage.Information
@@ -221,7 +221,7 @@ namespace NZFTC_EmployeeSystem.Views
             {
                 // Offer to reload page if data load fails
                 var result = MessageBox.Show(
-                    $"Error loading payslips:\n{ex.Message}\n\nWould you like to reload the page?",
+                    $"Error loading payslips:\n{ErrorLog.Write(ex)}\n\nWould you like to reload the page?",
                     "Data Load Error",
                     MessageBoxButton.YesNo,
                     MessageBoxImage.Error);
@@ -254,7 +254,7 @@ namespace NZFTC_EmployeeSystem.Views
             {
                 // Offer to reload page if employee list load fails
                 var result = MessageBox.Show(
-                    $"Error loading employees:\n{ex.Message}\n\nWould you like to reload the page?",
+                    $"Error loading employees:\n{ErrorLog.Write(ex)}\n\nWould you like to reload the page?",
                     "Data Load Error",
                     MessageBoxButton.YesNo,
                     MessageBoxImage.Error);
@@ -374,7 +374,7 @@ namespace NZFTC_EmployeeSystem.Views
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Error generating payslip: {ex.Message}", "Error");
+                MessageBox.Show($"Error generating payslip: {ErrorLog.Write(ex)}", "Error");
             }
         }
 
@@ -446,7 +446,7 @@ namespace NZFTC_EmployeeSystem.Views
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Error loading payslip details: {ex.Message}", "Error");
+                MessageBox.Show($"Error loading payslip details: {ErrorLog.Write(ex)}", "Error");
             }
         }
 
@@ -529,7 +529,7 @@ namespace NZFTC_EmployeeSystem.Views
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show($"Error exporting payslips:\n{ex.Message}", "Export Error",
+                    MessageBox.Show($"Error exporting payslips:\n{ErrorLog.Write(ex)}", "Export Error",
                                   MessageBoxButton.OK, MessageBoxImage.Error);
                 }
             }
@@ -586,7 +586,7 @@ namespace NZFTC_EmployeeSystem.Views
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show($"Error exporting payslips:\n{ex.Message}", "Export Error",
+                    MessageBox.Show($"Error exporting payslips:\n{ErrorLog.Write(ex)}", "Export Error",
                                   MessageBoxButton.OK, MessageBoxImage.Error);
                 }
             }
@@ -901,7 +901,7 @@ This system calculates weekly payslips using:
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Error exporting payslip:\n{ex.Message}", "Export Error",
+                MessageBox.Show($"Error exporting payslip:\n{ErrorLog.Write(ex)}", "Export Error",
                               MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }

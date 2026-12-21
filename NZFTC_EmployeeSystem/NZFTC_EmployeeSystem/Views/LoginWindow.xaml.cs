@@ -12,6 +12,8 @@ namespace NZFTC_EmployeeSystem.Views
     /// </summary>
     public partial class LoginWindow : Window
     {
+        private readonly LoginThrottle _throttle = new LoginThrottle();
+
         public LoginWindow()
         {
             InitializeComponent();
@@ -219,6 +221,18 @@ namespace NZFTC_EmployeeSystem.Views
                 return;
             }
 
+            if (_throttle.IsLocked(System.DateTime.Now))
+            {
+                int seconds = (int)System.Math.Ceiling(_throttle.TimeLeft(System.DateTime.Now).TotalSeconds);
+                MessageBox.Show(
+                    $"Too many wrong attempts. Please wait {seconds} seconds and try again.",
+                    "Sign-in Locked",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning
+                );
+                return;
+            }
+
             using (var db = new AppDbContext())
             {
                 // Case-insensitive username comparison
@@ -236,6 +250,7 @@ namespace NZFTC_EmployeeSystem.Views
 
                 if (user == null)
                 {
+                    _throttle.RecordFailure(System.DateTime.Now);
                     MessageBox.Show(
                         "Invalid username or password.",
                         "Login Failed",
@@ -245,6 +260,7 @@ namespace NZFTC_EmployeeSystem.Views
                     return;
                 }
 
+                _throttle.RecordSuccess();
                 user.LastLoginDate = System.DateTime.Now;
                 db.SaveChanges();
 

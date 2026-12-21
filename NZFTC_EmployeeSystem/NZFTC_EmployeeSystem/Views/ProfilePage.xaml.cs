@@ -59,7 +59,7 @@ namespace NZFTC_EmployeeSystem.Views
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    $"Error loading profile: {ex.Message}",
+                    $"Error loading profile: {ErrorLog.Write(ex)}",
                     "Error",
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
@@ -321,7 +321,7 @@ namespace NZFTC_EmployeeSystem.Views
             {
                 System.Diagnostics.Debug.WriteLine($"ERROR in SelectAvatar_Click: {ex.Message}");
                 MessageBox.Show(
-                    $"Error selecting avatar: {ex.Message}",
+                    $"Error selecting avatar: {ErrorLog.Write(ex)}",
                     "Error",
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
@@ -454,7 +454,7 @@ namespace NZFTC_EmployeeSystem.Views
                 System.Diagnostics.Debug.WriteLine($"ERROR in UploadPicture_Click: {ex.Message}");
                 System.Diagnostics.Debug.WriteLine($"Stack trace: {ex.StackTrace}");
                 MessageBox.Show(
-                    $"Error uploading picture: {ex.Message}",
+                    $"Error uploading picture: {ErrorLog.Write(ex)}",
                     "Error",
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);

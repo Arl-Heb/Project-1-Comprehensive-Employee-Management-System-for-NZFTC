@@ -26,3 +26,11 @@ bld/
 [Oo]bj/
 [Ll]og/
 [Ll]ogs/
+
+# Local database (created on first run)
+*.db
+*.db-shm
+*.db-wal
+
+# Temporary project files Visual Studio sometimes leaves behind
+*_wpftmp.csproj

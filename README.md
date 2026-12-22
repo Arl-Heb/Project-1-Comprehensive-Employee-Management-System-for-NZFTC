@@ -1,102 +1,117 @@
-######################################################################
-Running it
-######################################################################
+<p align="center">
+<a href="#what-you-can-open"><picture><source media="(max-width: 768px)" srcset="./readme/m-computer.svg"><img src="./readme/computer.svg" width="100%" alt="NZFTC staff system: an old beige computer on an office desk starts up. Someone tries five passwords from sticky notes, gets locked out for 30 seconds, finds the right password under the keyboard and signs in. Press to see what the system does."></picture></a>
+</p>
 
-- Open NZFTC_EmployeeSystem/NZFTC_EmployeeSystem.sln in Visual Studio 2022 (needs .NET 9)
-- Press Start. employee.db is created in the project folder on first run
-- Demo logins: admin / admin123 and trainer / password123
-- Delete employee.db to reset to the starting data
-- Sign-in locks for 30 seconds after 5 wrong passwords
-- Error details are written to %LOCALAPPDATA%\NZFTC\error.log instead of the pop-ups
-- Tests: dotnet test NZFTC_EmployeeSystem/NZFTC_EmployeeSystem.Tests (GitHub Actions also runs them and builds the app)
-- CHECKLIST.md is the list to go through before merging changes
+A Windows app for looking after staff: pay, leave, training, holidays and complaints. It was made for a course project, for a pretend company called the New Zealand Finance and Trade Company.
 
-######################################################################
-This file contains all information about the Employee Management System
-######################################################################
+## What you can open
 
-(Login Users)
-- Admin
-- Employee
-- Trainer 
+**Press a button** to open its window.
 
-######################################################################
+<!-- windows: written by scripts/readme.mjs -->
+<details>
+<summary><picture><img src="./readme/lock-button.svg" height="66" align="middle" alt="Sign in: Five tries, then you wait"></picture></summary>
+<br>
 
-######################################################################
+<picture><img src="./readme/lock.svg" width="560" alt="Sign in. Five tries. Then wait 30 seconds. Caps Lock warning. Scrambled passwords."></picture>
 
-(Admin Controls)
----------------------
+Passwords are hashed with BCrypt, so nobody can read them in the database. The lockout is in [`LoginThrottle.cs`](NZFTC_EmployeeSystem/NZFTC_EmployeeSystem/LoginThrottle.cs).
 
-- Holidays
-  - Allow Recurring With Holiday Events
-  - Delete Holiday Events
-  - Can Add Holiday Events 
+</details>
 
-- About / Contact
-  - Can Edit All Information on the page (Located : Bottom Right)
+<details>
+<summary><picture><img src="./readme/pay-button.svg" height="66" align="middle" alt="Payroll: A payslip every week"></picture></summary>
+<br>
 
-- Employee Management 
-  - Can View All Current Employees
-  - Can View Each Individual information of a Employee
-  - Can Edit Each Individual information of a Employee
-  - Can Add a new Employee
-  - Can Export Employees Details to a CSV file (Located : Top Right)
-  - Can View Training Sessions
-  - Can Add Training Sessions to a Employee
-  - Can Mark of Trainings
-  - Can Export Training Records 
+<picture><img src="./readme/pay.svg" width="560" alt="Payroll. One for every week. Works out the tax. Click for details. Makes a spreadsheet."></picture>
 
-- Departments
-  - Can View all Departments
-  - Can View all Employees inside each Department
-  - Can Delete Any Department
-  - Can Add a new Department
+Admins make payslips and can see everyone's. Everyone else only sees their own, under My Pay.
 
-- Payroll
-  - Can View all Employees Payslips
-  - Can Export Payslips 
-  - Can Generate new Weekly Payslips
-  - Can View Personal Payslip
+</details>
 
-- Leave Management
-  - Can Apply For Leave
-  - Can View all Leave Forms
-  - Can Approve or Reject Leave Forms
-  - Can View all Personal Leave Forms
-  
-- Grievances Management
-  - Can Sumbit new Grievances Forms
-  - Can View Personal Grievances Forms
-  - Can View All Grievances Forms
-  - Can Respond and Close Grievances Forms3
-  - Can Export all Grievances Forms
+<details>
+<summary><picture><img src="./readme/leave-button.svg" height="66" align="middle" alt="Leave: Ask for time off"></picture></summary>
+<br>
 
-######################################################################
+<picture><img src="./readme/leave.svg" width="560" alt="Leave. Annual, sick, unpaid. Admin says yes or no. Takes off the days. See your requests."></picture>
 
-######################################################################
+New staff start with 20 days of annual leave and 10 sick days.
 
-(Employee Controls) 
----------------------
+</details>
 
-- My Training
-  - Can View All Personal Training 
-  - Can Export All Personal Training 
-- My Pay
-  - Can view All Payslips 
-  - Note : When clicked on a Payslip it will show all Details
-  - Can Export All Payslips
-- Holidays
-  - Can View all Upcoming Holiday Events
-  - Can Allpy For Leave (Which takes you to the Leave Form)
-- About / Contact
-  - Can View All Information on the Contact Page
-- Leave Form
-  - Can apply For Leave
-  - Can View all Personal Leave Forms
+<details>
+<summary><picture><img src="./readme/training-button.svg" height="66" align="middle" alt="Training: Fire safety, first aid and more"></picture></summary>
+<br>
 
-######################################################################
+<picture><img src="./readme/training.svg" width="560" alt="Training. Eight kinds to pick. Mark it as started. Trainer signs it off. Save your records."></picture>
 
-######################################################################
+Admins and workplace trainers give people training and sign it off. Staff see theirs under My Training.
 
+</details>
 
+<details>
+<summary><picture><img src="./readme/staff-button.svg" height="66" align="middle" alt="Staff: Everyone who works here"></picture></summary>
+<br>
 
+<picture><img src="./readme/staff.svg" width="560" alt="Staff. Add and edit people. Sort by department. Photo or animal pic. Makes a spreadsheet."></picture>
+
+The animals are a bee, a frog, a hamster and a panda. A department can't be deleted while people are still in it.
+
+</details>
+
+<details>
+<summary><picture><img src="./readme/holidays-button.svg" height="66" align="middle" alt="Holidays: Matariki, ANZAC Day and more"></picture></summary>
+<br>
+
+<picture><img src="./readme/holidays.svg" width="560" alt="Holidays. NZ public holidays. Local anniversaries. Add your own. Repeat every year."></picture>
+
+Staff can go straight from a holiday to the leave form.
+
+</details>
+
+<details>
+<summary><picture><img src="./readme/forms-button.svg" height="66" align="middle" alt="Complaints: Say what went wrong"></picture></summary>
+<br>
+
+<picture><img src="./readme/forms.svg" width="560" alt="Complaints. Ten kinds to pick. Say when it happened. Admin writes back. Watch it get sorted."></picture>
+
+The app calls these grievances. They go from open, to in progress, to closed.
+
+</details>
+<!-- end of windows -->
+
+## Who can open what
+
+| | Staff | Trainer | Admin |
+|---|:---:|:---:|:---:|
+| Their own pay, leave and complaints | Yes | | Yes |
+| Their own training | Yes | | |
+| Holidays | See them | See them | Add and delete |
+| Staff details and training sign off | | Yes | Yes |
+| Departments | | Yes | Yes |
+| Everyone's pay, leave and complaints | | | Yes |
+
+## Try it
+
+You need Windows, Visual Studio 2022 and .NET 9.
+
+1. Open `NZFTC_EmployeeSystem/NZFTC_EmployeeSystem.sln`
+2. Press Start. The database is made the first time it runs
+3. Sign in with one of these
+
+| User name | Password | You are |
+|---|---|---|
+| `admin` | `admin123` | An admin |
+| `trainer` | `password123` | A workplace trainer |
+
+To go back to the starting data, delete `employee.db` from the project folder. If something breaks, the details are in `%LOCALAPPDATA%\NZFTC\error.log`.
+
+## Working on it
+
+It's C# and WPF, with a SQLite database through Entity Framework.
+
+- Run the tests with `dotnet test NZFTC_EmployeeSystem/NZFTC_EmployeeSystem.Tests`. GitHub runs them too, and builds the app
+- Go through [`CHECKLIST.md`](CHECKLIST.md) before merging anything
+- `node scripts/readme.mjs` redraws the pictures on this page
+
+Made by Arl and Bailey.

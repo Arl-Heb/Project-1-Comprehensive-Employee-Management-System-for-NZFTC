@@ -35,7 +35,7 @@ Admins make payslips and can see everyone's. Everyone else only sees their own, 
 
 <picture><img src="./readme/leave.svg" width="560" alt="Leave. Annual, sick, unpaid. Admin says yes or no. Takes off the days. See your requests."></picture>
 
-New staff start with 20 days of annual leave and 10 sick days.
+New staff start with 20 days of annual leave and 10 sick days. Weekends and public holidays don't use any up.
 
 </details>
 
@@ -55,7 +55,7 @@ Admins and workplace trainers give people training and sign it off. Staff see th
 
 <picture><img src="./readme/staff.svg" width="560" alt="Staff. Add and edit people. Sort by department. Photo or animal pic. Makes a spreadsheet."></picture>
 
-The animals are a bee, a frog, a hamster and a panda. A department can't be deleted while people are still in it.
+Only admins can add and edit people. The animals are a bee, a frog, a hamster and a panda. A department can't be deleted while people are still in it.
 
 </details>
 
@@ -88,6 +88,7 @@ The app calls these grievances. They go from open, to in progress, to closed.
 | Their own training | Yes | | |
 | Holidays | See them | See them | Add and delete |
 | Staff details and training sign off | | Yes | Yes |
+| Adding and editing staff, and what they earn | | | Yes |
 | Departments | | Yes | Yes |
 | Everyone's pay, leave and complaints | | | Yes |
 
@@ -104,7 +105,7 @@ You need Windows, Visual Studio 2022 and .NET 9.
 | `admin` | `admin123` | An admin |
 | `trainer` | `password123` | A workplace trainer |
 
-To go back to the starting data, delete `employee.db` from the project folder. If something breaks, the details are in `%LOCALAPPDATA%\NZFTC\error.log`.
+To go back to the starting data, delete `employee.db` from the project folder, and `company-info.json` if you changed the contact page. If something breaks, the details are in `%LOCALAPPDATA%\NZFTC\error.log`.
 
 ## Working on it
 

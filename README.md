@@ -88,8 +88,11 @@ There's more in the menu once you sign in:
 - **Expenses** is for claiming back money, with a photo or PDF of the receipt
 - **Reports** has a year of pay, leave, expenses and training in charts
 - **Activity Log** keeps track of who changed what
+- **Backups** has a copy of the database from each day, and can go back to one
 
-The bell at the top tells you when something needs you, or when your leave or a claim has been answered.
+The bell at the top opens your notifications. Click one to go straight to the request it's about, or use the cog to pick what you hear about. It also reminds you about holidays and leave coming up, and requests that have waited too long.
+
+Press Ctrl+K to search for a page, a person or a news post.
 
 ## Who can open what
 
@@ -97,13 +100,14 @@ The bell at the top tells you when something needs you, or when your leave or a 
 |---|:---:|:---:|:---:|
 | Their own pay, leave and complaints | Yes | | Yes |
 | Calendar, people, news and their own expenses | Yes | Yes | Yes |
+| Changing their own password | Yes | Yes | Yes |
 | Their own training | Yes | | |
 | Holidays | See them | See them | Add and delete |
 | Staff details and training sign off | | Yes | Yes |
 | Adding and editing staff, and what they earn | | | Yes |
 | Departments | | Yes | Yes |
 | Everyone's pay, leave, expenses and complaints | | | Yes |
-| Posting news, reports and the activity log | | | Yes |
+| Posting news, reports, backups and the activity log | | | Yes |
 
 ## Try it
 
@@ -118,7 +122,7 @@ You need Windows, Visual Studio 2022 and .NET 9.
 | `admin` | `admin123` | An admin |
 | `trainer` | `password123` | A workplace trainer |
 
-To go back to the starting data, delete `employee.db` from the project folder, `company-info.json` if you changed the contact page, and the `Receipts` folder if there is one. If something breaks, the details are in `%LOCALAPPDATA%\NZFTC\error.log`.
+To go back to the starting data, delete `employee.db` from the project folder, `company-info.json` if you changed the contact page, and the `Receipts` and `Backups` folders if they're there. If something breaks, the details are in `%LOCALAPPDATA%\NZFTC\error.log`.
 
 ## Working on it
 

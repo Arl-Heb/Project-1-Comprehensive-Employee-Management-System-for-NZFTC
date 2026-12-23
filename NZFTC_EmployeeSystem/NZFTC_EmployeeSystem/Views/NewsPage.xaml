@@ -1,0 +1,89 @@
+<Page x:Class="NZFTC_EmployeeSystem.Views.NewsPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+      xmlns:look="clr-namespace:NZFTC_EmployeeSystem.Themes"
+      xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"
+      mc:Ignorable="d"
+      Style="{StaticResource AppPage}"
+      Title="News">
+
+    <Page.Resources>
+        <BooleanToVisibilityConverter x:Key="ShowIf"/>
+    </Page.Resources>
+
+    <DockPanel Margin="32,20,20,0">
+        <Grid DockPanel.Dock="Top" Margin="0,0,12,18">
+            <TextBlock Text="What's going on at NZFTC. The top three posts are also on everyone's dashboard."
+                       Style="{StaticResource PageIntro}" Margin="0,0,110,0"/>
+            <Button Content="Help" Style="{StaticResource HelpButton}" HorizontalAlignment="Right"
+                    Click="HelpButton_Click" ToolTip="News Help"/>
+        </Grid>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition MaxWidth="900"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Margin="0,0,14,10">
+                        <TextBlock x:Name="NoNewsText" Text="No news has been posted yet." Style="{StaticResource PageIntro}" Visibility="Collapsed"/>
+                        <ItemsControl x:Name="PostList" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource CardPanel}" Margin="0,0,0,14">
+                                        <DockPanel>
+                                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top" Margin="20,0,0,0"
+                                                        Visibility="{Binding CanEdit, Converter={StaticResource ShowIf}}">
+                                                <Button Content="Edit" Style="{StaticResource RowButton}" Click="Edit_Click" Margin="0,0,8,0"/>
+                                                <Button Content="Delete" Style="{StaticResource RowDangerButton}" Click="Delete_Click"/>
+                                            </StackPanel>
+                                            <StackPanel>
+                                                <DockPanel>
+                                                    <md:PackIcon Kind="Pin" Width="18" Height="18" Foreground="{StaticResource Blue}" Margin="0,3,8,0"
+                                                                 VerticalAlignment="Top" ToolTip="Pinned to the top"
+                                                                 Visibility="{Binding IsPinned, Converter={StaticResource ShowIf}}"/>
+                                                    <TextBlock Text="{Binding Title}" Style="{StaticResource SectionTitle}" TextWrapping="Wrap" Margin="0"/>
+                                                </DockPanel>
+                                                <TextBlock Text="{Binding Byline}" Style="{StaticResource Note}" Margin="0,2,0,12"/>
+                                                <TextBlock Text="{Binding Body}" FontSize="15" LineHeight="23" TextWrapping="Wrap"/>
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Grid>
+            </ScrollViewer>
+
+            <!-- Only admins see this -->
+            <Border x:Name="WritePanel" Grid.Column="1" Style="{StaticResource CardPanel}" Width="370" VerticalAlignment="Top" Margin="6,0,12,24">
+                <StackPanel>
+                    <TextBlock x:Name="WriteTitle" Text="Write a post" Style="{StaticResource SectionTitle}" Margin="0,0,0,14"/>
+
+                    <TextBlock Text="Title" Style="{StaticResource FieldLabel}"/>
+                    <TextBox x:Name="TitleTextBox" MaxLength="100" Margin="0,0,0,16" AutomationProperties.Name="Title"/>
+
+                    <TextBlock Text="What's the news?" Style="{StaticResource FieldLabel}"/>
+                    <TextBox x:Name="BodyTextBox" Style="{StaticResource LongTextBox}" Height="190" MaxLength="2000" Margin="0,0,0,16"
+                             AutomationProperties.Name="What's the news?"/>
+
+                    <CheckBox x:Name="PinCheckBox" Content="Keep it at the top" Margin="0,0,0,18"/>
+
+                    <StackPanel Orientation="Horizontal">
+                        <Button x:Name="PostButton" Content="Post" Style="{StaticResource PrimaryButton}" Click="Post_Click"/>
+                        <Button x:Name="CancelButton" Content="Cancel" Style="{StaticResource SecondaryButton}" Click="Cancel_Click"
+                                Margin="10,0,0,0" Visibility="Collapsed"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </DockPanel>
+</Page>

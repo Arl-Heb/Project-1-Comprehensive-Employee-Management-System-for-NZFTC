@@ -65,7 +65,7 @@
             <Setter Property="Foreground" Value="{StaticResource NavyText}"/>
             <Setter Property="FontSize" Value="15"/>
             <Setter Property="FontWeight" Value="Medium"/>
-            <Setter Property="Height" Value="48"/>
+            <Setter Property="Height" Value="44"/>
             <Setter Property="HorizontalContentAlignment" Value="Left"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="FocusVisualStyle" Value="{StaticResource SidebarFocusRing}"/>
@@ -77,7 +77,7 @@
                                 <ColumnDefinition Width="52"/>
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
-                            <Border x:Name="Point" Width="38" Height="38" CornerRadius="19"
+                            <Border x:Name="Point" Width="36" Height="36" CornerRadius="18"
                                     Background="{StaticResource Navy}"
                                     BorderBrush="{StaticResource NavyLine}" BorderThickness="2">
                                 <md:PackIcon x:Name="Icon" Width="19" Height="19"
@@ -130,6 +130,37 @@
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="Face" Property="Background" Value="{StaticResource NavyRaised}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- One message under the bell. A blue dot means it hasn't been read -->
+        <Style x:Key="NoticeButton" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}"/>
+            <Setter Property="AutomationProperties.Name" Value="{Binding Text}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Row" Background="Transparent" CornerRadius="7" Padding="12,10">
+                            <DockPanel>
+                                <Ellipse x:Name="Dot" Width="8" Height="8" Fill="{StaticResource Blue}" VerticalAlignment="Top" Margin="0,7,12,0"/>
+                                <StackPanel>
+                                    <TextBlock x:Name="Words" Text="{Binding Text}" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                    <TextBlock Text="{Binding When}" Style="{StaticResource Note}" Margin="0,2,0,0"/>
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <DataTrigger Binding="{Binding IsRead}" Value="True">
+                                <Setter TargetName="Dot" Property="Fill" Value="Transparent"/>
+                                <Setter TargetName="Words" Property="FontWeight" Value="Normal"/>
+                            </DataTrigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Row" Property="Background" Value="{StaticResource BlueWash}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -226,6 +257,21 @@
                                             ToolTip="Leave"/>
                                 </Grid>
 
+                                <Grid>
+                                    <Button x:Name="CalendarButtonExpanded"
+                                            Content="Calendar"
+                                            look:Look.Icon="CalendarMonthOutline"
+                                            Style="{StaticResource SidebarButtonStyle}"
+                                            Click="Calendar_Click"/>
+                                    <Button x:Name="CalendarButtonCollapsed"
+                                            look:Look.Icon="CalendarMonthOutline"
+                                            Style="{StaticResource CollapsedButtonStyle}"
+                                            Click="Calendar_Click"
+                                            Visibility="Collapsed"
+                                            AutomationProperties.Name="Calendar"
+                                            ToolTip="Calendar"/>
+                                </Grid>
+
                                 <Grid x:Name="HolidaysButtonGrid">
                                     <Button x:Name="HolidaysButtonExpanded"
                                             Content="Holidays"
@@ -271,6 +317,21 @@
                                             ToolTip="My Training"/>
                                 </Grid>
 
+                                <Grid>
+                                    <Button x:Name="ExpensesButtonExpanded"
+                                            Content="Expenses"
+                                            look:Look.Icon="ReceiptTextOutline"
+                                            Style="{StaticResource SidebarButtonStyle}"
+                                            Click="Expenses_Click"/>
+                                    <Button x:Name="ExpensesButtonCollapsed"
+                                            look:Look.Icon="ReceiptTextOutline"
+                                            Style="{StaticResource CollapsedButtonStyle}"
+                                            Click="Expenses_Click"
+                                            Visibility="Collapsed"
+                                            AutomationProperties.Name="Expenses"
+                                            ToolTip="Expenses"/>
+                                </Grid>
+
                                 <Grid x:Name="GrievanceButtonGrid">
                                     <Button x:Name="GrievanceButtonExpanded"
                                             Content="Grievance"
@@ -285,11 +346,41 @@
                                             AutomationProperties.Name="Grievance"
                                             ToolTip="Grievance"/>
                                 </Grid>
+
+                                <Grid>
+                                    <Button x:Name="PeopleButtonExpanded"
+                                            Content="People"
+                                            look:Look.Icon="CardAccountDetailsOutline"
+                                            Style="{StaticResource SidebarButtonStyle}"
+                                            Click="People_Click"/>
+                                    <Button x:Name="PeopleButtonCollapsed"
+                                            look:Look.Icon="CardAccountDetailsOutline"
+                                            Style="{StaticResource CollapsedButtonStyle}"
+                                            Click="People_Click"
+                                            Visibility="Collapsed"
+                                            AutomationProperties.Name="People"
+                                            ToolTip="People"/>
+                                </Grid>
+
+                                <Grid>
+                                    <Button x:Name="NewsButtonExpanded"
+                                            Content="News"
+                                            look:Look.Icon="NewspaperVariantOutline"
+                                            Style="{StaticResource SidebarButtonStyle}"
+                                            Click="News_Click"/>
+                                    <Button x:Name="NewsButtonCollapsed"
+                                            look:Look.Icon="NewspaperVariantOutline"
+                                            Style="{StaticResource CollapsedButtonStyle}"
+                                            Click="News_Click"
+                                            Visibility="Collapsed"
+                                            AutomationProperties.Name="News"
+                                            ToolTip="News"/>
+                                </Grid>
                             </StackPanel>
                         </Grid>
 
                         <!-- Admin and Trainer -->
-                        <Grid x:Name="AdminTrainerMenuPanel" Visibility="Collapsed" Margin="0,18,0,0">
+                        <Grid x:Name="AdminTrainerMenuPanel" Visibility="Collapsed" Margin="0,14,0,0">
                             <Rectangle Style="{StaticResource SidebarWire}"/>
                             <StackPanel>
                                 <Grid>
@@ -325,7 +416,7 @@
                         </Grid>
 
                         <!-- Admin Only -->
-                        <Grid x:Name="AdminOnlyMenuPanel" Visibility="Collapsed" Margin="0,18,0,0">
+                        <Grid x:Name="AdminOnlyMenuPanel" Visibility="Collapsed" Margin="0,14,0,0">
                             <Rectangle Style="{StaticResource SidebarWire}"/>
                             <StackPanel>
                                 <Grid>
@@ -372,11 +463,41 @@
                                             AutomationProperties.Name="Grievances"
                                             ToolTip="Grievances"/>
                                 </Grid>
+
+                                <Grid>
+                                    <Button x:Name="ReportsButtonExpanded"
+                                            Content="Reports"
+                                            look:Look.Icon="ChartBar"
+                                            Style="{StaticResource SidebarButtonStyle}"
+                                            Click="Reports_Click"/>
+                                    <Button x:Name="ReportsButtonCollapsed"
+                                            look:Look.Icon="ChartBar"
+                                            Style="{StaticResource CollapsedButtonStyle}"
+                                            Click="Reports_Click"
+                                            Visibility="Collapsed"
+                                            AutomationProperties.Name="Reports"
+                                            ToolTip="Reports"/>
+                                </Grid>
+
+                                <Grid>
+                                    <Button x:Name="ActivityLogButtonExpanded"
+                                            Content="Activity Log"
+                                            look:Look.Icon="History"
+                                            Style="{StaticResource SidebarButtonStyle}"
+                                            Click="ActivityLog_Click"/>
+                                    <Button x:Name="ActivityLogButtonCollapsed"
+                                            look:Look.Icon="History"
+                                            Style="{StaticResource CollapsedButtonStyle}"
+                                            Click="ActivityLog_Click"
+                                            Visibility="Collapsed"
+                                            AutomationProperties.Name="Activity Log"
+                                            ToolTip="Activity Log"/>
+                                </Grid>
                             </StackPanel>
                         </Grid>
 
                         <!-- All Users -->
-                        <Grid Margin="0,18,0,0">
+                        <Grid Margin="0,14,0,0">
                             <Rectangle Style="{StaticResource SidebarWire}"/>
                             <StackPanel>
                                 <Grid>
@@ -442,6 +563,57 @@
                     <StackPanel Grid.Column="1"
                                 Orientation="Horizontal"
                                 VerticalAlignment="Center">
+
+                        <!-- Bell - Counts the messages this person hasn't read -->
+                        <Grid Margin="0,0,20,0">
+                            <Button x:Name="BellButton"
+                                    Style="{StaticResource IconButton}"
+                                    look:Look.Icon="BellOutline"
+                                    BorderThickness="0"
+                                    Width="44" Height="44"
+                                    Click="Bell_Click"
+                                    AutomationProperties.Name="Messages"
+                                    ToolTip="Messages"/>
+                            <Border x:Name="BellCount"
+                                    Background="{StaticResource Danger}"
+                                    BorderBrush="White" BorderThickness="2"
+                                    CornerRadius="10" MinWidth="20" Height="20" Padding="4,0"
+                                    HorizontalAlignment="Right" VerticalAlignment="Top"
+                                    IsHitTestVisible="False" Visibility="Collapsed">
+                                <TextBlock x:Name="BellCountText" FontSize="11" FontWeight="Bold" Foreground="White"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+
+                            <Popup x:Name="BellPopup"
+                                   PlacementTarget="{Binding ElementName=BellButton}"
+                                   Placement="Bottom" HorizontalOffset="-316" VerticalOffset="8"
+                                   StaysOpen="False" AllowsTransparency="True">
+                                <Border Style="{StaticResource CardPanel}" Width="360" Padding="8,16,8,8" Margin="0,0,12,12"
+                                        TextElement.FontFamily="{StaticResource AppFont}" TextElement.Foreground="{StaticResource Ink}">
+                                    <Border.Effect>
+                                        <DropShadowEffect BlurRadius="18" ShadowDepth="3" Opacity="0.22" Color="{StaticResource NavyColour}"/>
+                                    </Border.Effect>
+                                    <DockPanel>
+                                        <Grid DockPanel.Dock="Top" Margin="12,0,12,10">
+                                            <TextBlock Text="Messages" Style="{StaticResource SectionTitle}" Margin="0"/>
+                                            <Button x:Name="ReadAllButton" Content="Mark all as read" Style="{StaticResource LinkButton}"
+                                                    HorizontalAlignment="Right" VerticalAlignment="Center" Click="ReadAll_Click"/>
+                                        </Grid>
+                                        <TextBlock x:Name="NoNoticesText" DockPanel.Dock="Top" Text="Nothing here yet. You'll be told when something needs you."
+                                                   Style="{StaticResource Note}" FontSize="14" Margin="12,6,12,14"/>
+                                        <ScrollViewer MaxHeight="420" VerticalScrollBarVisibility="Auto">
+                                            <ItemsControl x:Name="NoticeList" Focusable="False">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Button Style="{StaticResource NoticeButton}" Click="Notice_Click"/>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </ScrollViewer>
+                                    </DockPanel>
+                                </Border>
+                            </Popup>
+                        </Grid>
 
                         <!-- Profile Picture Circle -->
                         <Grid Width="44" Height="44" Margin="0,0,12,0">

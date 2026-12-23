@@ -138,7 +138,7 @@
                                 <DataGridTextColumn Header="End Date" Binding="{Binding EndDate, StringFormat=ddd d MMM yyyy}" Width="160"/>
                                 <DataGridTextColumn Header="Days" Binding="{Binding DaysRequested}" Width="75"/>
                                 <DataGridTemplateColumn Header="Status" SortMemberPath="Status" CellTemplate="{StaticResource StatusCell}" Width="130"/>
-                                <DataGridTextColumn Header="Reason" Binding="{Binding Reason}" Width="*"/>
+                                <DataGridTextColumn Header="Reason" Binding="{Binding Reason}" ElementStyle="{StaticResource LongCellText}" Width="*"/>
                             </DataGrid.Columns>
                         </DataGrid>
                     </Border>
@@ -172,7 +172,7 @@
                                 <DataGridTextColumn Header="End Date" Binding="{Binding EndDate, StringFormat=ddd d MMM yyyy}" Width="160"/>
                                 <DataGridTextColumn Header="Days" Binding="{Binding DaysRequested}" Width="70"/>
                                 <DataGridTemplateColumn Header="Status" SortMemberPath="Status" CellTemplate="{StaticResource StatusCell}" Width="120"/>
-                                <DataGridTextColumn Header="Reason" Binding="{Binding Reason}" Width="*"/>
+                                <DataGridTextColumn Header="Reason" Binding="{Binding Reason}" ElementStyle="{StaticResource LongCellText}" Width="*"/>
                             </DataGrid.Columns>
                         </DataGrid>
                     </Border>

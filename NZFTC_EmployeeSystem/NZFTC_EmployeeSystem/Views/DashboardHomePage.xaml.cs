@@ -32,6 +32,7 @@ namespace NZFTC_EmployeeSystem.Views
             LoadSummary();
             LoadNextHoliday();
             LoadChart();
+            LoadNews();
             CustomizeQuickLinks();
             LoadWeatherData();
 
@@ -216,6 +217,27 @@ namespace NZFTC_EmployeeSystem.Views
 
             NextHolidayText.Text = next.Name;
             NextHolidayDateText.Text = $"{next.Date:dddd d MMMM}, {WorkCalendar.Countdown(next.Date, DateTime.Today).ToLower()}";
+        }
+
+        // Below shows the newest posts from the News page, pinned ones first
+        private void LoadNews()
+        {
+            var posts = _dbContext.NewsPosts
+                .OrderByDescending(n => n.IsPinned).ThenByDescending(n => n.PostedDate)
+                .Take(3)
+                .ToList();
+
+            NewsList.ItemsSource = posts;
+            NoNewsText.Visibility = posts.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        private void AllNews_Click(object sender, RoutedEventArgs e)
+        {
+            var dashboardWindow = Window.GetWindow(this) as DashboardWindow;
+            if (dashboardWindow != null)
+            {
+                dashboardWindow.NavigateToNews();
+            }
         }
 
         // Below loads live weather data from Open-Meteo API free

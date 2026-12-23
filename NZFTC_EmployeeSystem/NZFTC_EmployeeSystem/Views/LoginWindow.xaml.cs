@@ -161,6 +161,7 @@ namespace NZFTC_EmployeeSystem.Views
                 }
 
                 _throttle.RecordSuccess();
+                Session.Current = user;
                 user.LastLoginDate = System.DateTime.Now;
                 db.SaveChanges();
 

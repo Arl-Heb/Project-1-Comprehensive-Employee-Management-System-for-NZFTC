@@ -29,9 +29,24 @@ namespace NZFTC_EmployeeSystem.Data
         public DbSet<Role> Roles => Set<Role>();
         public DbSet<UserRole> UserRoles => Set<UserRole>();
         public DbSet<Training> Trainings => Set<Training>();
+        // Tables for the News, Expenses and Activity Log pages, and the bell in the header
+        public DbSet<NewsPost> NewsPosts => Set<NewsPost>();
+        public DbSet<ExpenseClaim> ExpenseClaims => Set<ExpenseClaim>();
+        public DbSet<ActivityEntry> ActivityLog => Set<ActivityEntry>();
+        public DbSet<Notice> Notices => Set<Notice>();
 
         // Empty constructor required by Entity Framework
         public AppDbContext() { }
+
+        // Lets the tests use a database of their own
+        public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
+
+        // Every save goes through here, so the activity log and the bell never miss one
+        public override int SaveChanges(bool acceptAllChangesOnSuccess)
+        {
+            ActivityRecorder.Record(this, Session.Current);
+            return base.SaveChanges(acceptAllChangesOnSuccess);
+        }
 
         // ========================================
         // DATABASE FILE LOCATION
@@ -276,6 +291,33 @@ namespace NZFTC_EmployeeSystem.Data
                 .WithMany()
                 .HasForeignKey(t => t.SignedOffByUserId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            // Configure ExpenseClaim -> Employee and the admin who handled it
+            modelBuilder.Entity<ExpenseClaim>()
+                .HasOne(c => c.Employee)
+                .WithMany()
+                .HasForeignKey(c => c.EmployeeId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<ExpenseClaim>()
+                .HasOne(c => c.HandledByUser)
+                .WithMany()
+                .HasForeignKey(c => c.HandledByUserId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Configure NewsPost.PostedByUserId -> User relationship
+            modelBuilder.Entity<NewsPost>()
+                .HasOne(n => n.PostedByUser)
+                .WithMany()
+                .HasForeignKey(n => n.PostedByUserId)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            // Configure Notice -> User relationship
+            modelBuilder.Entity<Notice>()
+                .HasOne(n => n.User)
+                .WithMany()
+                .HasForeignKey(n => n.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
 
             // Seed initial data (create default admin account)
             SeedData(modelBuilder);
@@ -765,6 +807,17 @@ namespace NZFTC_EmployeeSystem.Data
             modelBuilder.Entity<Payslip>().HasData(
                 new Payslip { Id = 1, EmployeeId = 1, PayPeriodStart = new DateTime(2025, 10, 27), PayPeriodEnd = new DateTime(2025, 11, 2), GrossSalary = 1538.46m, TaxDeduction = 461.54m, NetSalary = 1076.92m, GeneratedDate = new DateTime(2025, 11, 3), GeneratedByUserId = 1 },
                 new Payslip { Id = 2, EmployeeId = 1, PayPeriodStart = new DateTime(2025, 10, 20), PayPeriodEnd = new DateTime(2025, 10, 26), GrossSalary = 1538.46m, TaxDeduction = 461.54m, NetSalary = 1076.92m, GeneratedDate = new DateTime(2025, 10, 27), GeneratedByUserId = 1 }
+            );
+
+
+            // Seed the company news the dashboard has always shown
+            modelBuilder.Entity<NewsPost>().HasData(
+                // News Item 1
+                new NewsPost { Id = 1, Title = "New Safety Training Program Launched", Body = "All employees required to complete updated workplace safety training by end of quarter", PostedDate = new DateTime(2025, 11, 3) },
+                // News Item 2
+                new NewsPost { Id = 2, Title = "Office Expansion Completed", Body = "New wing of Auckland office now open with modern collaboration spaces", PostedDate = new DateTime(2025, 10, 28) },
+                // News Item 3
+                new NewsPost { Id = 3, Title = "Christmas Party Details Released", Body = "Annual celebration to be held December 15th at Christchurch Convention Centre", PostedDate = new DateTime(2025, 10, 20) }
             );
         }
     }

@@ -19,6 +19,8 @@
 		<Compile Include="..\NZFTC_EmployeeSystem\ReportFigures.cs" Link="ReportFigures.cs" />
 		<Compile Include="..\NZFTC_EmployeeSystem\TimeAgo.cs" Link="TimeAgo.cs" />
 		<Compile Include="..\NZFTC_EmployeeSystem\PasswordHasher.cs" Link="PasswordHasher.cs" />
+		<Compile Include="..\NZFTC_EmployeeSystem\PasswordRules.cs" Link="PasswordRules.cs" />
+		<Compile Include="..\NZFTC_EmployeeSystem\SearchMatch.cs" Link="SearchMatch.cs" />
 		<Compile Include="..\NZFTC_EmployeeSystem\Data\*.cs" LinkBase="Data" />
 		<Compile Include="..\NZFTC_EmployeeSystem\Models\*.cs" LinkBase="Models" />
 	</ItemGroup>

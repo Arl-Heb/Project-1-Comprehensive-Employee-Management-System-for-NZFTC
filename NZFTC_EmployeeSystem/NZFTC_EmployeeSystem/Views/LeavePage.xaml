@@ -118,7 +118,7 @@
             </TabItem>
 
             <!-- Tab 2: My Leave Requests -->
-            <TabItem Header="My Leave Requests">
+            <TabItem Header="My Leave Requests" x:Name="MyLeaveTab">
                 <DockPanel>
                     <StackPanel DockPanel.Dock="Bottom"
                                 Orientation="Horizontal"

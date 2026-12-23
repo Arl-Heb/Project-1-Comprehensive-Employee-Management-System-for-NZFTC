@@ -270,7 +270,8 @@ namespace NZFTC_EmployeeSystem.Views
             ("People", PeopleButtonExpanded, PeopleButtonCollapsed),
             ("News", NewsButtonExpanded, NewsButtonCollapsed),
             ("Reports", ReportsButtonExpanded, ReportsButtonCollapsed),
-            ("ActivityLog", ActivityLogButtonExpanded, ActivityLogButtonCollapsed)
+            ("ActivityLog", ActivityLogButtonExpanded, ActivityLogButtonCollapsed),
+            ("Backups", BackupsButtonExpanded, BackupsButtonCollapsed)
         };
 
         /// Updates all menu buttons to show which page is currently active
@@ -399,6 +400,9 @@ namespace NZFTC_EmployeeSystem.Views
         // Below this width the pages need the room more than the menu does
         private const double NarrowWidth = 1250;
 
+        // Below this one the search box in the header turns into an icon
+        private const double SearchBoxWidth = 1400;
+
         /// <summary>
         /// Tucks the menu away when the window gets narrow, and brings it back when there is room again
         /// </summary>
@@ -409,6 +413,10 @@ namespace NZFTC_EmployeeSystem.Views
 
             if (isNarrow != wasNarrow && isNarrow != _isMenuCollapsed)
                 HamburgerButton_Click(this, new RoutedEventArgs());
+
+            bool hasRoom = e.NewSize.Width >= SearchBoxWidth;
+            SearchWideButton.Visibility = hasRoom ? Visibility.Visible : Visibility.Collapsed;
+            SearchIconButton.Visibility = hasRoom ? Visibility.Collapsed : Visibility.Visible;
         }
 
         /// <summary>
@@ -945,6 +953,23 @@ namespace NZFTC_EmployeeSystem.Views
             }
         }
 
+        /// <summary>
+        /// Navigates to Backups (admin-only)
+        /// </summary>
+        private void Backups_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                ContentFrame.Navigate(new BackupsPage(_currentUser));
+                PageTitleText.Text = "Backups";
+                SetActiveButton("Backups");
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error loading Backups page: {ErrorLog.Write(ex)}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
         #endregion
 
         #region Public Navigation Methods for Quick Links
@@ -1008,7 +1033,9 @@ namespace NZFTC_EmployeeSystem.Views
 
         /// Logs out the current user and returns to login screen
 
-        private void Logout_Click(object sender, RoutedEventArgs e)
+        private void Logout_Click(object sender, RoutedEventArgs e) => SignOut();
+
+        public void SignOut()
         {
             Session.Current = null;
 

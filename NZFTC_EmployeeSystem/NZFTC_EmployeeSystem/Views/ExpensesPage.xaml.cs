@@ -24,7 +24,7 @@ namespace NZFTC_EmployeeSystem.Views
         private readonly User _currentUser;
         private string? _receiptPath; // The file picked for the new claim
 
-        public ExpensesPage(User currentUser, bool openMyClaims = false)
+        public ExpensesPage(User currentUser)
         {
             InitializeComponent();
             _currentUser = currentUser;
@@ -41,14 +41,21 @@ namespace NZFTC_EmployeeSystem.Views
             else
             {
                 ExpenseTabs.Items.Remove(AllClaimsTab);
-                if (openMyClaims)
-                    ExpenseTabs.SelectedItem = MyClaimsTab;
             }
 
             LoadClaims();
         }
 
         private bool IsAdmin => _currentUser.Role == "Admin";
+
+        /// <summary>Goes straight to one claim, for when a notification about it is clicked.</summary>
+        public void OpenClaim(int? id)
+        {
+            if (TableRows.Pick<ExpenseClaim>(MyClaimsGrid, c => c.Id == id) || !IsAdmin)
+                ExpenseTabs.SelectedItem = MyClaimsTab;
+            else
+                TableRows.Pick<ExpenseClaim>(AllClaimsGrid, c => c.Id == id);
+        }
 
         private void LoadClaims()
         {

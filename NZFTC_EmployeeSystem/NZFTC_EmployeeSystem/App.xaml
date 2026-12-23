@@ -4,6 +4,11 @@
              xmlns:local="clr-namespace:NZFTC_EmployeeSystem"
              StartupUri="Views/SplashScreen.xaml">
     <Application.Resources>
-
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <!-- Colours, fonts and control styles shared by every window and page -->
+                <ResourceDictionary Source="Themes/Controls.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
     </Application.Resources>
 </Application>

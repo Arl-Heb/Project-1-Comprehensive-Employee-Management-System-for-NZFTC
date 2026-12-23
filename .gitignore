@@ -32,5 +32,9 @@ bld/
 *.db-shm
 *.db-wal
 
+# Edited company details and uploaded profile pictures
+company-info.json
+ProfilePictures/
+
 # Temporary project files Visual Studio sometimes leaves behind
 *_wpftmp.csproj

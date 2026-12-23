@@ -12,6 +12,9 @@
 		<Compile Include="..\NZFTC_EmployeeSystem\CsvText.cs" Link="CsvText.cs" />
 		<Compile Include="..\NZFTC_EmployeeSystem\LoginThrottle.cs" Link="LoginThrottle.cs" />
 		<Compile Include="..\NZFTC_EmployeeSystem\ErrorLog.cs" Link="ErrorLog.cs" />
+		<Compile Include="..\NZFTC_EmployeeSystem\WorkCalendar.cs" Link="WorkCalendar.cs" />
+		<Compile Include="..\NZFTC_EmployeeSystem\WeeklyPay.cs" Link="WeeklyPay.cs" />
+		<Compile Include="..\NZFTC_EmployeeSystem\Data\CompanyInfo.cs" Link="CompanyInfo.cs" />
 	</ItemGroup>
 
 	<ItemGroup>

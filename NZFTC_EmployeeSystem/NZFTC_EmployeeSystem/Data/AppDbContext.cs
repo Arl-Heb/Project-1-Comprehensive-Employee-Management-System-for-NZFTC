@@ -56,6 +56,9 @@ namespace NZFTC_EmployeeSystem.Data
             return Path.Combine(dbDir, "employee.db");
         }
 
+        // The folder the database is in. Other saved files go beside it
+        public static string DataFolder => Path.GetDirectoryName(GetDatabasePath())!;
+
         // ========================================
         // DATABASE CONNECTION CONFIGURATION
         // This tells Entity Framework to use SQLite
@@ -341,6 +344,7 @@ namespace NZFTC_EmployeeSystem.Data
             // Seed comprehensive New Zealand public holidays for 2025 and 2026
             // This provides a full calendar of holidays including national public holidays,
             // regional anniversary days, and company-specific holidays
+            // HolidayTopUp adds the years after these
             modelBuilder.Entity<Holiday>().HasData(
                 // ========================================
                 // 2025 NEW ZEALAND PUBLIC HOLIDAYS
@@ -424,11 +428,11 @@ namespace NZFTC_EmployeeSystem.Data
                     CreatedByUserId = 1
                 },
 
-                // Queen's Birthday - June 2, 2025
+                // King's Birthday - June 2, 2025
                 new Holiday
                 {
                     Id = 7,
-                    Name = "Queen's Birthday",
+                    Name = "King's Birthday",
                     Date = new DateTime(2025, 6, 2),
                     Type = "Public",
                     Description = "Official celebration of the monarch's birthday - observed on first Monday in June",
@@ -444,7 +448,7 @@ namespace NZFTC_EmployeeSystem.Data
                     Name = "Matariki",
                     Date = new DateTime(2025, 6, 20),
                     Type = "Public",
-                    Description = "Maori New Year celebrating the rise of the Matariki star cluster - newest public holiday in NZ",
+                    Description = "Māori New Year celebrating the rise of the Matariki star cluster - newest public holiday in NZ",
                     IsRecurring = false,
                     CreatedDate = new DateTime(2024, 1, 1),
                     CreatedByUserId = 1
@@ -494,12 +498,12 @@ namespace NZFTC_EmployeeSystem.Data
                 // These are observed in specific regions of New Zealand
                 // ========================================
 
-                // Wellington Anniversary Day - January 27, 2025
+                // Wellington Anniversary Day - January 20, 2025
                 new Holiday
                 {
                     Id = 12,
                     Name = "Wellington Anniversary Day",
-                    Date = new DateTime(2025, 1, 27),
+                    Date = new DateTime(2025, 1, 20),
                     Type = "Public",
                     Description = "Regional holiday for Wellington province - commemorates founding of the city",
                     IsRecurring = false,
@@ -545,7 +549,7 @@ namespace NZFTC_EmployeeSystem.Data
                     Name = "NZFTC Founding Day",
                     Date = new DateTime(2025, 3, 15),
                     Type = "Company",
-                    Description = "Celebrates the founding anniversary of New Zealand Freight Transport Company",
+                    Description = "Celebrates the founding anniversary of New Zealand Finance and Trade Company",
                     IsRecurring = true,
                     CreatedDate = new DateTime(2024, 1, 1),
                     CreatedByUserId = 1
@@ -647,12 +651,12 @@ namespace NZFTC_EmployeeSystem.Data
                     CreatedByUserId = 1
                 },
 
-                // ANZAC Day - April 25, 2026
+                // ANZAC Day - April 25, 2026 is a Saturday, so the day off is Monday April 27
                 new Holiday
                 {
                     Id = 23,
-                    Name = "ANZAC Day",
-                    Date = new DateTime(2026, 4, 25),
+                    Name = "ANZAC Day (observed)",
+                    Date = new DateTime(2026, 4, 27),
                     Type = "Public",
                     Description = "Remembrance day for Australian and New Zealand Army Corps members who served in wars and conflicts",
                     IsRecurring = true,
@@ -660,11 +664,11 @@ namespace NZFTC_EmployeeSystem.Data
                     CreatedByUserId = 1
                 },
 
-                // Queen's Birthday - June 1, 2026
+                // King's Birthday - June 1, 2026
                 new Holiday
                 {
                     Id = 24,
-                    Name = "Queen's Birthday",
+                    Name = "King's Birthday",
                     Date = new DateTime(2026, 6, 1),
                     Type = "Public",
                     Description = "Official celebration of the monarch's birthday - observed on first Monday in June",
@@ -680,7 +684,7 @@ namespace NZFTC_EmployeeSystem.Data
                     Name = "Matariki",
                     Date = new DateTime(2026, 7, 10),
                     Type = "Public",
-                    Description = "Maori New Year celebrating the rise of the Matariki star cluster - newest public holiday in NZ",
+                    Description = "Māori New Year celebrating the rise of the Matariki star cluster - newest public holiday in NZ",
                     IsRecurring = false,
                     CreatedDate = new DateTime(2024, 1, 1),
                     CreatedByUserId = 1
@@ -712,12 +716,12 @@ namespace NZFTC_EmployeeSystem.Data
                     CreatedByUserId = 1
                 },
 
-                // Boxing Day - December 26, 2026
+                // Boxing Day - December 26, 2026 is a Saturday, so the day off is Monday December 28
                 new Holiday
                 {
                     Id = 28,
-                    Name = "Boxing Day",
-                    Date = new DateTime(2026, 12, 26),
+                    Name = "Boxing Day (observed)",
+                    Date = new DateTime(2026, 12, 28),
                     Type = "Public",
                     Description = "Day after Christmas - traditionally for giving to those in need, now a shopping holiday",
                     IsRecurring = true,

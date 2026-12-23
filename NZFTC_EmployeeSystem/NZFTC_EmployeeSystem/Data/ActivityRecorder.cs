@@ -17,6 +17,9 @@ namespace NZFTC_EmployeeSystem.Data
         private readonly User _who;
         private readonly string _name;
 
+        // Notices about things being saved for the first time, and how to get the id later
+        private readonly List<(Notice, Func<int>)> _aboutNewThings = new();
+
         private ActivityRecorder(AppDbContext db, User who)
         {
             _db = db;
@@ -24,11 +27,12 @@ namespace NZFTC_EmployeeSystem.Data
             _name = who.Employee?.FullName ?? who.Username;
         }
 
-        public static void Record(AppDbContext db, User? who)
+        /// <summary>Returns the notices that still need the id of what they're about.</summary>
+        public static List<(Notice Notice, Func<int> Id)> Record(AppDbContext db, User? who)
         {
             // Nobody is signed in while the app sets up its own data
             if (who == null)
-                return;
+                return new();
 
             var recorder = new ActivityRecorder(db, who);
             var changes = db.ChangeTracker.Entries()
@@ -59,6 +63,8 @@ namespace NZFTC_EmployeeSystem.Data
                         break;
                 }
             }
+
+            return recorder._aboutNewThings;
         }
 
         // ========================================
@@ -109,7 +115,12 @@ namespace NZFTC_EmployeeSystem.Data
                 Log("Sign-in", "Signed in");
 
             if (Changed(change, nameof(User.Password)))
-                Log("Employees", $"Set a new password for {NameOf(user.EmployeeId)}");
+            {
+                Log("Employees", user.Id == _who.Id
+                    ? "Changed their own password"
+                    : $"Set a new password for {NameOf(user.EmployeeId)}");
+                TellUser(user.Id, "An admin set a new password for you. You can change it to your own here", "Account");
+            }
         }
 
         private void RecordLeave(EntityEntry change, LeaveRequest leave)
@@ -120,16 +131,18 @@ namespace NZFTC_EmployeeSystem.Data
             if (change.State == EntityState.Added)
             {
                 Log("Leave", $"Asked for {type}, {dates}");
-                TellAdmins($"{_name} asked for {type}, {dates}", "Leave");
+                TellAdmins($"{_name} asked for {type}, {dates}", "Leave", () => leave.Id);
             }
             else if (change.State == EntityState.Deleted)
             {
                 Log("Leave", $"Cancelled {Whose(leave.EmployeeId)} request for {type}, {dates}");
+                ForgetNoticesAbout("Leave", leave.Id);
             }
             else if (Changed(change, nameof(LeaveRequest.Status)))
             {
                 Log("Leave", $"{leave.Status} {Whose(leave.EmployeeId)} {type}, {dates}");
-                Tell(leave.EmployeeId, $"Your {type} for {dates} was {leave.Status.ToLower()}", "Leave");
+                MarkAnswered("Leave", leave.Id, leave.EmployeeId);
+                Tell(leave.EmployeeId, $"Your {type} for {dates} was {leave.Status.ToLower()}", "Leave", () => leave.Id);
             }
         }
 
@@ -140,16 +153,18 @@ namespace NZFTC_EmployeeSystem.Data
             if (change.State == EntityState.Added)
             {
                 Log("Expenses", $"Made a {what}");
-                TellAdmins($"{_name} made a {what}", "Expenses");
+                TellAdmins($"{_name} made a {what}", "Expenses", () => claim.Id);
             }
             else if (change.State == EntityState.Deleted)
             {
                 Log("Expenses", $"Cancelled {Whose(claim.EmployeeId)} {what}");
+                ForgetNoticesAbout("Expenses", claim.Id);
             }
             else if (Changed(change, nameof(ExpenseClaim.Status)))
             {
                 Log("Expenses", $"{claim.Status} {Whose(claim.EmployeeId)} {what}");
-                Tell(claim.EmployeeId, $"Your {what} was {claim.Status.ToLower()}", "Expenses");
+                MarkAnswered("Expenses", claim.Id, claim.EmployeeId);
+                Tell(claim.EmployeeId, $"Your {what} was {claim.Status.ToLower()}", "Expenses", () => claim.Id);
             }
         }
 
@@ -159,17 +174,19 @@ namespace NZFTC_EmployeeSystem.Data
             if (change.State == EntityState.Added)
             {
                 Log("Grievances", "Submitted a grievance");
-                TellAdmins($"{_name} submitted a grievance", "Grievances");
+                TellAdmins($"{_name} submitted a grievance", "Grievances", () => grievance.Id);
             }
             else if (Changed(change, nameof(Grievance.Status)) && grievance.Status == "Closed")
             {
                 Log("Grievances", $"Closed {Whose(grievance.EmployeeId)} grievance");
-                Tell(grievance.EmployeeId, $"Your grievance \"{grievance.Title}\" was closed", "Grievances");
+                MarkAnswered("Grievances", grievance.Id, grievance.EmployeeId);
+                Tell(grievance.EmployeeId, $"Your grievance \"{grievance.Title}\" was closed", "Grievances", () => grievance.Id);
             }
             else if (Changed(change, nameof(Grievance.AdminResponse)))
             {
                 Log("Grievances", $"Replied to {Whose(grievance.EmployeeId)} grievance");
-                Tell(grievance.EmployeeId, $"There is a reply to your grievance \"{grievance.Title}\"", "Grievances");
+                MarkAnswered("Grievances", grievance.Id, grievance.EmployeeId);
+                Tell(grievance.EmployeeId, $"There is a reply to your grievance \"{grievance.Title}\"", "Grievances", () => grievance.Id);
             }
         }
 
@@ -178,12 +195,12 @@ namespace NZFTC_EmployeeSystem.Data
             if (change.State == EntityState.Added)
             {
                 Log("Training", $"Gave {NameOf(training.EmployeeId)} {training.TrainingType} to do");
-                Tell(training.EmployeeId, $"You have new training to do: {training.TrainingType}", "Training");
+                Tell(training.EmployeeId, $"You have new training to do: {training.TrainingType}", "Training", () => training.Id);
             }
             else if (Changed(change, nameof(Training.Status)) && training.Status == "Completed")
             {
                 Log("Training", $"Signed off {Whose(training.EmployeeId)} {training.TrainingType}");
-                Tell(training.EmployeeId, $"Your {training.TrainingType} was signed off", "Training");
+                Tell(training.EmployeeId, $"Your {training.TrainingType} was signed off", "Training", () => training.Id);
             }
         }
 
@@ -194,7 +211,11 @@ namespace NZFTC_EmployeeSystem.Data
             if (change.State == EntityState.Added)
             {
                 foreach (int userId in _db.Users.Where(u => u.IsActive && u.Employee!.IsActive).Select(u => u.Id).ToList())
-                    TellUser(userId, $"News: {post.Title}", "News");
+                    TellUser(userId, $"News: {post.Title}", "News", () => post.Id);
+            }
+            else if (change.State == EntityState.Deleted)
+            {
+                ForgetNoticesAbout("News", post.Id);
             }
         }
 
@@ -221,24 +242,40 @@ namespace NZFTC_EmployeeSystem.Data
         private void Log(string area, string what) =>
             _db.ActivityLog.Add(new ActivityEntry { Who = _name, Area = area, What = what });
 
-        private void Tell(int employeeId, string text, string page)
+        private void Tell(int employeeId, string text, string page, Func<int>? aboutId = null)
         {
             foreach (int userId in _db.Users.Where(u => u.EmployeeId == employeeId).Select(u => u.Id).ToList())
-                TellUser(userId, text, page);
+                TellUser(userId, text, page, aboutId);
         }
 
-        private void TellAdmins(string text, string page)
+        private void TellAdmins(string text, string page, Func<int> aboutId)
         {
             foreach (int userId in _db.Users.Where(u => u.Role == "Admin" && u.IsActive).Select(u => u.Id).ToList())
-                TellUser(userId, text, page);
+                TellUser(userId, text, page, aboutId);
         }
 
-        private void TellUser(int userId, string text, string page)
+        private void TellUser(int userId, string text, string page, Func<int>? aboutId = null)
         {
             // Nobody needs telling about something they just did themselves
-            if (userId != _who.Id)
-                _db.Notices.Add(new Notice { UserId = userId, Text = text, Page = page });
+            if (userId == _who.Id || !NoticeBoard.SettingsFor(_db, userId).Wants(page))
+                return;
+
+            var notice = new Notice { UserId = userId, Text = text, Page = page };
+            _db.Notices.Add(notice);
+            if (aboutId != null)
+                _aboutNewThings.Add((notice, aboutId));
         }
+
+        // Once one admin answers a request, the others don't need to look at it
+        private void MarkAnswered(string page, int id, int askedBy)
+        {
+            foreach (var notice in _db.Notices.Where(n => n.Page == page && n.AboutId == id && !n.IsRead && n.User!.EmployeeId != askedBy))
+                notice.IsRead = true;
+        }
+
+        // The request is gone, so a notice about it would open nothing
+        private void ForgetNoticesAbout(string page, int id) =>
+            _db.Notices.RemoveRange(_db.Notices.Where(n => n.Page == page && n.AboutId == id));
 
         // ========================================
         // WORDING

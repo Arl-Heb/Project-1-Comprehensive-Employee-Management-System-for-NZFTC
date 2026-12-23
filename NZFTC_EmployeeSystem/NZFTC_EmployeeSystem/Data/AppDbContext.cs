@@ -34,6 +34,7 @@ namespace NZFTC_EmployeeSystem.Data
         public DbSet<ExpenseClaim> ExpenseClaims => Set<ExpenseClaim>();
         public DbSet<ActivityEntry> ActivityLog => Set<ActivityEntry>();
         public DbSet<Notice> Notices => Set<Notice>();
+        public DbSet<NoticeSettings> NoticeSettings => Set<NoticeSettings>();
 
         // Empty constructor required by Entity Framework
         public AppDbContext() { }
@@ -44,8 +45,18 @@ namespace NZFTC_EmployeeSystem.Data
         // Every save goes through here, so the activity log and the bell never miss one
         public override int SaveChanges(bool acceptAllChangesOnSuccess)
         {
-            ActivityRecorder.Record(this, Session.Current);
-            return base.SaveChanges(acceptAllChangesOnSuccess);
+            var aboutNewThings = ActivityRecorder.Record(this, Session.Current);
+            if (aboutNewThings.Count == 0)
+                return base.SaveChanges(acceptAllChangesOnSuccess);
+
+            // A new request only gets its id once it's saved, so its notices are finished off after
+            using var transaction = Database.CurrentTransaction == null ? Database.BeginTransaction() : null;
+            int saved = base.SaveChanges(acceptAllChangesOnSuccess);
+            foreach (var (notice, id) in aboutNewThings)
+                notice.AboutId = id();
+            base.SaveChanges(acceptAllChangesOnSuccess);
+            transaction?.Commit();
+            return saved;
         }
 
         // ========================================
@@ -73,6 +84,8 @@ namespace NZFTC_EmployeeSystem.Data
 
         // The folder the database is in. Other saved files go beside it
         public static string DataFolder => Path.GetDirectoryName(GetDatabasePath())!;
+
+        public static string DatabasePath => GetDatabasePath();
 
         // ========================================
         // DATABASE CONNECTION CONFIGURATION
@@ -318,6 +331,14 @@ namespace NZFTC_EmployeeSystem.Data
                 .WithMany()
                 .HasForeignKey(n => n.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            // Configure NoticeSettings -> User relationship. One row each
+            modelBuilder.Entity<NoticeSettings>()
+                .HasOne(s => s.User)
+                .WithMany()
+                .HasForeignKey(s => s.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<NoticeSettings>().HasIndex(s => s.UserId).IsUnique();
 
             // Seed initial data (create default admin account)
             SeedData(modelBuilder);

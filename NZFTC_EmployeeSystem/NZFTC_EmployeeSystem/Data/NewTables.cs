@@ -8,7 +8,8 @@ namespace NZFTC_EmployeeSystem.Data
     /// <summary>
     /// EnsureCreated only builds a database that isn't there yet, so an employee.db from
     /// an earlier version never gets tables that were added later. This adds the missing
-    /// ones and leaves everything already in the file alone.
+    /// ones, and any missing columns that are allowed to be empty. Everything already in
+    /// the file is left alone.
     /// </summary>
     public static class NewTables
     {
@@ -17,6 +18,8 @@ namespace NZFTC_EmployeeSystem.Data
             var existing = db.Database
                 .SqlQueryRaw<string>("SELECT name AS Value FROM sqlite_master WHERE type = 'table'")
                 .ToHashSet();
+
+            AddMissingColumns(db, existing);
 
             var missing = db.Model.GetEntityTypes()
                 .Select(e => e.GetTableName()!)
@@ -36,6 +39,24 @@ namespace NZFTC_EmployeeSystem.Data
                 command.ExecuteNonQuery();
             }
             transaction.Commit();
+        }
+
+        private static void AddMissingColumns(AppDbContext db, HashSet<string> tables)
+        {
+            foreach (var entity in db.Model.GetEntityTypes().Where(e => tables.Contains(e.GetTableName()!)))
+            {
+                string table = entity.GetTableName()!;
+                var existing = db.Database
+                    .SqlQuery<string>($"SELECT name AS Value FROM pragma_table_info({table})")
+                    .ToHashSet();
+
+                foreach (var column in entity.GetProperties().Where(p => p.IsNullable && !existing.Contains(p.GetColumnName())))
+                {
+                    // The names come from the classes in Models, never from anything typed in
+                    string statement = $"ALTER TABLE \"{table}\" ADD COLUMN \"{column.GetColumnName()}\" {column.GetColumnType()} NULL";
+                    db.Database.ExecuteSqlRaw(statement);
+                }
+            }
         }
 
         // Entity Framework can write out the script for the whole database.

@@ -12,6 +12,7 @@ namespace NZFTC_EmployeeSystem.Views
     public partial class LeavePage : Page
     {
         private readonly User _currentUser;
+        private Employee? _employee;
 
         public LeavePage(User currentUser)
         {
@@ -22,6 +23,10 @@ namespace NZFTC_EmployeeSystem.Views
             if (_currentUser.Role != "Admin")
             {
                 AdminLeaveTab.Visibility = Visibility.Collapsed;
+            }
+            else
+            {
+                IntroText.Text = "Approve or reject leave for the whole company, and ask for your own.";
             }
 
             // Set date pickers to only allow today or future dates
@@ -48,18 +53,67 @@ namespace NZFTC_EmployeeSystem.Views
 
                 MyLeaveGrid.ItemsSource = myLeave;
 
+                // Show the balances beside the form
+                _employee = db.Employees.Find(_currentUser.EmployeeId);
+                AnnualBalanceText.Text = (_employee?.AnnualLeaveBalance ?? 0).ToString();
+                SickBalanceText.Text = (_employee?.SickLeaveBalance ?? 0).ToString();
+                ShowRequestSummary();
+
                 // Load all leave requests if admin
                 if (_currentUser.Role == "Admin")
                 {
+                    // The ones that still need an answer come first
                     var allLeave = db.LeaveRequests
                         .Include(l => l.Employee)
-                        .OrderByDescending(l => l.RequestDate)
+                        .OrderByDescending(l => l.Status == "Pending")
+                        .ThenByDescending(l => l.RequestDate)
                         .ToList();
 
                     AllLeaveGrid.ItemsSource = allLeave;
                 }
             }
         }
+
+        private void RequestChanged(object sender, SelectionChangedEventArgs e)
+        {
+            ShowRequestSummary();
+        }
+
+        // Works out how many days the form would use, before anything is submitted
+        private void ShowRequestSummary()
+        {
+            var leaveType = (LeaveTypeCombo.SelectedItem as ComboBoxItem)?.Content.ToString();
+            var start = StartDatePicker.SelectedDate;
+            var end = EndDatePicker.SelectedDate;
+
+            if (start == null || end == null || end < start)
+            {
+                RequestSummaryText.Text = "Pick your dates to see how many days they use. Weekends and public holidays are free.";
+                return;
+            }
+
+            int days = WorkCalendar.WorkingDays(start.Value, end.Value);
+            var summary = $"These dates use {DayCount(days)}.";
+
+            if (BalanceFor(leaveType, _employee) is int balance)
+            {
+                summary += days <= balance
+                    ? $" You would have {DayCount(balance - days)} of {leaveType!.ToLower()} left."
+                    : $" That is more {leaveType!.ToLower()} than you have.";
+            }
+
+            RequestSummaryText.Text = summary;
+        }
+
+        // Unpaid leave has no balance, so there is nothing to check or take off
+        private static int? BalanceFor(string? leaveType, Employee? employee) => leaveType switch
+        {
+            "Annual Leave" => employee?.AnnualLeaveBalance,
+            "Sick Leave" => employee?.SickLeaveBalance,
+            _ => null
+        };
+
+        private static string DayCount(int days) => days == 1 ? "1 day" : $"{days} days";
 
         // Submit leave request button
         private void SubmitLeave_Click(object sender, RoutedEventArgs e)
@@ -169,18 +223,30 @@ namespace NZFTC_EmployeeSystem.Views
             }
 
             // Step 7: Calculate and validate duration
-            var days = (int)(endDate.Date - startDate.Date).TotalDays + 1;
+            var calendarDays = (int)(endDate.Date - startDate.Date).TotalDays + 1;
 
             // Validate maximum leave duration - 30 days at once
-            if (days > 30)
+            if (calendarDays > 30)
             {
                 MessageBox.Show(
                     $"Leave requests cannot exceed 30 consecutive days.\n\n" +
-                    $"You requested: {days} days\n\n" +
+                    $"You requested: {calendarDays} days\n\n" +
                     "Please split longer absences into separate requests or contact your manager.",
                     "Validation Error",
                     MessageBoxButton.OK,
                     MessageBoxImage.Warning);
+                return;
+            }
+
+            // Only working days come off the balance
+            var days = WorkCalendar.WorkingDays(startDate, endDate);
+            if (days == 0)
+            {
+                MessageBox.Show(
+                    "Those dates are all weekends or public holidays, so you already have them off.",
+                    "Validation Error",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
                 return;
             }
 
@@ -197,7 +263,7 @@ namespace NZFTC_EmployeeSystem.Views
             }
 
             // Step 9: Get leave type
-            var leaveType = ((ComboBoxItem)LeaveTypeCombo.SelectedItem).Content.ToString();
+            var leaveType = ((ComboBoxItem)LeaveTypeCombo.SelectedItem).Content.ToString()!;
 
             using (var db = new AppDbContext())
             {
@@ -214,9 +280,7 @@ namespace NZFTC_EmployeeSystem.Views
                 }
 
                 // Step 11: Check leave balance
-                decimal currentBalance = leaveType == "Annual Leave"
-                    ? employee.AnnualLeaveBalance
-                    : employee.SickLeaveBalance;
+                int? currentBalance = BalanceFor(leaveType, employee);
 
                 if (days > currentBalance)
                 {
@@ -323,6 +387,53 @@ namespace NZFTC_EmployeeSystem.Views
             LoadLeaveData();
         }
 
+        // Cancel request button - only for your own requests that nobody has answered yet
+        private void CancelLeave_Click(object sender, RoutedEventArgs e)
+        {
+            var selectedLeave = MyLeaveGrid.SelectedItem as LeaveRequest;
+            if (selectedLeave == null)
+            {
+                MessageBox.Show(
+                    "Please select one of your leave requests to cancel.",
+                    "No Selection",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+                return;
+            }
+
+            using (var db = new AppDbContext())
+            {
+                var leave = db.LeaveRequests.Find(selectedLeave.Id);
+
+                if (leave == null || leave.Status != "Pending")
+                {
+                    MessageBox.Show(
+                        "Only pending requests can be cancelled. Talk to your manager about leave that has already been answered.",
+                        "Already Processed",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Warning);
+                    LoadLeaveData();
+                    return;
+                }
+
+                var result = MessageBox.Show(
+                    $"Cancel this request?\n\n" +
+                    $"Type: {leave.LeaveType}\n" +
+                    $"Dates: {leave.StartDate:dd/MM/yyyy} - {leave.EndDate:dd/MM/yyyy}",
+                    "Cancel Request",
+                    MessageBoxButton.YesNo,
+                    MessageBoxImage.Question);
+
+                if (result != MessageBoxResult.Yes)
+                    return;
+
+                db.LeaveRequests.Remove(leave);
+                db.SaveChanges();
+            }
+
+            LoadLeaveData();
+        }
+
         // Approve leave button (Admin only)
         private void ApproveLeave_Click(object sender, RoutedEventArgs e)
         {
@@ -405,9 +516,7 @@ namespace NZFTC_EmployeeSystem.Views
                 }
 
                 // Step 7: Check if employee has sufficient balance
-                decimal currentBalance = leave.LeaveType == "Annual Leave"
-                    ? employee.AnnualLeaveBalance
-                    : employee.SickLeaveBalance;
+                int? currentBalance = BalanceFor(leave.LeaveType, employee);
 
                 if (leave.DaysRequested > currentBalance)
                 {
@@ -434,8 +543,10 @@ namespace NZFTC_EmployeeSystem.Views
                     $"Dates: {leave.StartDate:dd/MM/yyyy} - {leave.EndDate:dd/MM/yyyy}\n" +
                     $"Days: {leave.DaysRequested}\n" +
                     $"Reason: {leave.Reason}\n\n" +
-                    $"Current balance: {currentBalance} days\n" +
-                    $"New balance: {currentBalance - leave.DaysRequested} days",
+                    (currentBalance == null
+                        ? "Unpaid leave does not change any balance."
+                        : $"Current balance: {currentBalance} days\n" +
+                          $"New balance: {currentBalance - leave.DaysRequested} days"),
                     "Confirm Approval",
                     MessageBoxButton.YesNo,
                     MessageBoxImage.Question);
@@ -458,8 +569,10 @@ namespace NZFTC_EmployeeSystem.Views
 
                 MessageBox.Show(
                     $"Leave request approved successfully!\n\n" +
-                    $"Employee: {employee.FullName}\n" +
-                    $"New {leave.LeaveType.ToLower()} balance: {(leave.LeaveType == "Annual Leave" ? employee.AnnualLeaveBalance : employee.SickLeaveBalance)} days",
+                    $"Employee: {employee.FullName}" +
+                    (currentBalance == null
+                        ? ""
+                        : $"\nNew {leave.LeaveType.ToLower()} balance: {BalanceFor(leave.LeaveType, employee)} days"),
                     "Success",
                     MessageBoxButton.OK,
                     MessageBoxImage.Information);
@@ -542,7 +655,7 @@ namespace NZFTC_EmployeeSystem.Views
                     $"Dates: {leave.StartDate:dd/MM/yyyy} - {leave.EndDate:dd/MM/yyyy}\n" +
                     $"Days: {leave.DaysRequested}\n" +
                     $"Reason: {leave.Reason}\n\n" +
-                    "The employee will be notified of the rejection.\n" +
+                    "The employee will see the answer under My Leave Requests.\n" +
                     "Their leave balance will not be affected.",
                     "Confirm Rejection",
                     MessageBoxButton.YesNo,
@@ -578,27 +691,27 @@ namespace NZFTC_EmployeeSystem.Views
 
             if (_currentUser.Role == "Admin")
             {
-                helpMessage = "Leave Management Help - ADMIN\n\n" +
-                    "MY LEAVE TAB:\n" +
+                helpMessage = "APPLY FOR LEAVE AND MY LEAVE REQUESTS:\n" +
                     "- View and submit your own leave requests\n" +
                     "- Same functionality as regular employees\n\n" +
-                    "MANAGE ALL LEAVE TAB:\n" +
+                    "ALL LEAVE REQUESTS:\n" +
                     "- View all employee leave requests\n" +
                     "- See pending, approved, and rejected requests\n\n" +
                     "Approving Leave:\n" +
                     "1. Select a pending leave request from the grid\n" +
                     "2. Click 'Approve' button\n" +
                     "3. System automatically deducts from employee balance\n" +
-                    "4. Employee receives approved status\n\n" +
+                    "4. The employee sees it under My Leave Requests\n\n" +
                     "Rejecting Leave:\n" +
                     "1. Select a pending leave request\n" +
                     "2. Click 'Reject' button\n" +
                     "3. No balance changes occur\n" +
-                    "4. Employee is notified of rejection\n\n" +
+                    "4. The employee sees it under My Leave Requests\n\n" +
                     "Leave Balances:\n" +
                     "- Annual Leave: 20 days per year (standard)\n" +
                     "- Sick Leave: 10 days per year\n" +
-                    "- Balances update automatically on approval\n\n" +
+                    "- Balances update automatically on approval\n" +
+                    "- Weekends and public holidays are not counted, and unpaid leave has no balance\n\n" +
                     "Tips:\n" +
                     "- Review requests promptly to help planning\n" +
                     "- Check employee balances before approving\n" +
@@ -607,26 +720,28 @@ namespace NZFTC_EmployeeSystem.Views
             }
             else
             {
-                helpMessage = "Leave Management Help - EMPLOYEE\n\n" +
-                    "Submitting Leave Request:\n" +
-                    "1. Select leave type (Annual or Sick Leave)\n" +
+                helpMessage = "Submitting Leave Request:\n" +
+                    "1. Select leave type (Annual, Sick or Unpaid Leave)\n" +
                     "2. Choose start and end dates\n" +
                     "3. Enter reason for your leave\n" +
-                    "4. Click 'Submit Request'\n\n" +
+                    "4. Click 'Submit Leave Request'\n\n" +
                     "Leave Types:\n" +
                     "- Annual Leave: Vacation time, holidays\n" +
-                    "- Sick Leave: When you're ill or need medical care\n\n" +
+                    "- Sick Leave: When you're ill or need medical care\n" +
+                    "- Unpaid Leave: Time off without pay, which has no balance\n\n" +
                     "Important Notes:\n" +
                     "- Requests must be for current or future dates\n" +
-                    "- End date must be after start date\n" +
+                    "- End date must be on or after the start date\n" +
+                    "- Weekends and public holidays are not counted\n" +
                     "- Provide clear reason for your request\n" +
                     "- Submit requests in advance when possible\n\n" +
                     "Request Status:\n" +
                     "- Pending: Waiting for manager approval\n" +
                     "- Approved: You can take the leave\n" +
-                    "- Rejected: Request denied, contact your manager\n\n" +
+                    "- Rejected: Request denied, contact your manager\n" +
+                    "- A pending request can be taken back with 'Cancel Request'\n\n" +
                     "Checking Your Balance:\n" +
-                    "- View remaining days on your Profile page\n" +
+                    "- Your remaining days are beside the form\n" +
                     "- Balance updates after approval\n" +
                     "- Standard: 20 annual + 10 sick days per year\n\n" +
                     "Tips:\n" +

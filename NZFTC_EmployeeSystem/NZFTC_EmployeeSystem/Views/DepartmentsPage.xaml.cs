@@ -50,9 +50,18 @@ namespace NZFTC_EmployeeSystem.Views
                 {
                     var departments = db.Departments
                         .OrderBy(d => d.Name)
+                        .Select(d => new
+                        {
+                            d.Id,
+                            d.Name,
+                            People = db.Employees.Count(e => e.DepartmentId == d.Id)
+                        })
                         .ToList();
 
                     DepartmentGrid.ItemsSource = departments;
+
+                    // Open the first one so there is something to look at
+                    DepartmentGrid.SelectedIndex = 0;
                 }
             }
             catch (Exception ex)
@@ -70,43 +79,54 @@ namespace NZFTC_EmployeeSystem.Views
         private void ViewEmployees_Click(object sender, RoutedEventArgs e)
         {
             if (sender is Button button && button.Tag is int deptId)
+                DepartmentGrid.SelectedValue = deptId;
+        }
+
+
+        private void DepartmentGrid_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (DepartmentGrid.SelectedValue is int deptId)
+                ShowDepartment(deptId);
+        }
+
+
+        private void ShowDepartment(int deptId)
+        {
+            try
             {
-                try
+                using (var db = new AppDbContext())
                 {
-                    using (var db = new AppDbContext())
+                    var department = db.Departments.Find(deptId);
+                    if (department == null)
                     {
-                        var department = db.Departments.Find(deptId);
-                        if (department == null)
-                        {
-                            MessageBox.Show(
-                                "Department not found.",
-                                "Error",
-                                MessageBoxButton.OK,
-                                MessageBoxImage.Error
-                            );
-                            return;
-                        }
-
-                        var employees = db.Employees
-                            .Where(e => e.DepartmentId == deptId)
-                            .OrderBy(e => e.LastName)
-                            .ToList();
-
-                        DepartmentEmployeesTitle.Text = $"Employees in {department.Name} Department";
-                        EmployeeCountText.Text = $"Total: {employees.Count} employee(s)";
-
-                        EmployeesGrid.ItemsSource = employees;
+                        MessageBox.Show(
+                            "Department not found.",
+                            "Error",
+                            MessageBoxButton.OK,
+                            MessageBoxImage.Error
+                        );
+                        return;
                     }
+
+                    var employees = db.Employees
+                        .Where(e => e.DepartmentId == deptId)
+                        .OrderBy(e => e.LastName)
+                        .ToList();
+
+                    DepartmentEmployeesTitle.Text = $"Employees in {department.Name}";
+                    EmployeeCountText.Text = employees.Count == 1 ? "1 person" : $"{employees.Count} people";
+
+                    EmployeesGrid.ItemsSource = employees;
                 }
-                catch (Exception ex)
-                {
-                    MessageBox.Show(
-                        $"Error loading employees: {ErrorLog.Write(ex)}",
-                        "Database Error",
-                        MessageBoxButton.OK,
-                        MessageBoxImage.Error
-                    );
-                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    $"Error loading employees: {ErrorLog.Write(ex)}",
+                    "Database Error",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error
+                );
             }
         }
 
@@ -141,7 +161,8 @@ namespace NZFTC_EmployeeSystem.Views
                 return;
             }
 
-            if (!Regex.IsMatch(deptName, @"^[a-zA-Z\s]+$"))
+            // \p{L} is any letter, so names with macrons like Māori are fine
+            if (!Regex.IsMatch(deptName, @"^[\p{L}\s]+$"))
             {
                 MessageBox.Show(
                     "Department name can only contain letters and spaces.\nSpecial characters and numbers are not allowed.",
@@ -239,8 +260,10 @@ namespace NZFTC_EmployeeSystem.Views
 
                             var employeeNames = db.Employees
                                 .Where(e => e.DepartmentId == deptId)
-                                .Select(e => e.FullName)
+                                .OrderBy(e => e.LastName)
                                 .Take(5)
+                                .AsEnumerable()
+                                .Select(e => e.FullName)
                                 .ToList();
 
                             string employeeList = string.Join(", ", employeeNames);
@@ -295,10 +318,9 @@ namespace NZFTC_EmployeeSystem.Views
 
         private void HelpButton_Click(object sender, RoutedEventArgs e)
         {
-            string helpMessage = "Departments Page Help\n\n" +
-                "View Departments:\n" +
+            string helpMessage = "View Departments:\n" +
                 "- See all company departments listed on the left\n" +
-                "- Click 'View' to see employees in that department\n" +
+                "- Click a row or 'View' to see employees in that department\n" +
                 "- Click 'Delete' to remove empty departments\n\n" +
                 "Add Department:\n" +
                 "- Enter a department name (letters and spaces only)\n" +
@@ -316,11 +338,6 @@ namespace NZFTC_EmployeeSystem.Views
                 MessageBoxButton.OK,
                 MessageBoxImage.Information
             );
-        }
-
-        private void DepartmentNameTextBox_TextChanged(object sender, TextChangedEventArgs e)
-        {
-
         }
     }
 }

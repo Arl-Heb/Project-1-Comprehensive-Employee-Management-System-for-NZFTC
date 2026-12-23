@@ -1,23 +1,10 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
+using System.IO;
 using System.Text.RegularExpressions;
-using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
 using NZFTC_EmployeeSystem.Data;
 using NZFTC_EmployeeSystem.Models;
-using Microsoft.EntityFrameworkCore;
-using NZFTC_EmployeeSystem.Views;
-using System.IO;
 
 namespace NZFTC_EmployeeSystem.Views
 {
@@ -27,6 +14,9 @@ namespace NZFTC_EmployeeSystem.Views
     public partial class Contact_AboutUsPage : Page
     {
         private readonly User _currentUser;
+
+        // Kept beside the database
+        private static readonly string InfoPath = Path.Combine(AppDbContext.DataFolder, "company-info.json");
 
         public Contact_AboutUsPage(User currentUser)
         {
@@ -39,6 +29,38 @@ namespace NZFTC_EmployeeSystem.Views
                 EditModeButton.Visibility = Visibility.Collapsed;
                 SaveModeButton.Visibility = Visibility.Collapsed;
             }
+
+            LoadInfo();
+        }
+
+        private void LoadInfo()
+        {
+            var info = new CompanyInfo();
+
+            try
+            {
+                info = CompanyInfo.Load(InfoPath);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    $"The saved contact details couldn't be read, so the original ones are showing. {ErrorLog.Write(ex)}",
+                    "Error",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning
+                );
+            }
+
+            TitleText.Text = info.AnnouncementTitle;
+            ContextText.Text = info.Announcement;
+            SupportEmailDisplay.Text = info.SupportEmail;
+            AdminEmailDisplay.Text = info.AdminEmail;
+            SupportNumberDisplay.Text = info.SupportNumber;
+            CompanyNameDisplay.Text = info.CompanyName;
+            AddressDisplay.Text = info.Address;
+            BusinessDisplay.Text = info.Business;
+            EmailDisplay.Text = info.Email;
+            ContactDisplay.Text = info.ContactNumber;
         }
 
     
@@ -49,9 +71,20 @@ namespace NZFTC_EmployeeSystem.Views
             // Hiding Edit Button and Showing Save Button
             EditModeButton.Visibility = Visibility.Collapsed;
             SaveModeButton.Visibility = Visibility.Visible;
+            CancelModeButton.Visibility = Visibility.Visible;
 
             // Enabling Edit Mode
             ToggleEditMode(true);
+        }
+
+        /// Leaves edit mode without keeping any of the changes
+
+        private void CancelMode(object sender, RoutedEventArgs e)
+        {
+            SaveModeButton.Visibility = Visibility.Collapsed;
+            CancelModeButton.Visibility = Visibility.Collapsed;
+            EditModeButton.Visibility = Visibility.Visible;
+            ToggleEditMode(false);
         }
 
         
@@ -94,20 +127,41 @@ namespace NZFTC_EmployeeSystem.Views
                 return;
             }
 
-            // Save the new values from textboxes into textblocks
-            TitleText.Text = TitleEdit.Text;
-            ContextText.Text = ContextEdit.Text;
-            SupportEmailDisplay.Text = SupportEmailEditBox.Text;
-            AdminEmailDisplay.Text = SupportAdminEditlBox.Text;
-            SupportNumberDisplay.Text = SupportNumberEditBox.Text;
-            CompanyNameDisplay.Text = CompanyNameEdit.Text;
-            AddressDisplay.Text = AddressDisplayEdit.Text;
-            BusinessDisplay.Text = BusinessEdit.Text;
-            EmailDisplay.Text = EmailEdit.Text;
-            ContactDisplay.Text = ContactEdit.Text;
+            // Save the new values from textboxes, then show them in the textblocks
+            var info = new CompanyInfo
+            {
+                AnnouncementTitle = TitleEdit.Text.Trim(),
+                Announcement = ContextEdit.Text.Trim(),
+                SupportEmail = SupportEmailEditBox.Text.Trim(),
+                AdminEmail = SupportAdminEditlBox.Text.Trim(),
+                SupportNumber = SupportNumberEditBox.Text.Trim(),
+                CompanyName = CompanyNameEdit.Text.Trim(),
+                Address = AddressDisplayEdit.Text.Trim(),
+                Business = BusinessEdit.Text.Trim(),
+                Email = EmailEdit.Text.Trim(),
+                ContactNumber = ContactEdit.Text.Trim()
+            };
+
+            try
+            {
+                info.Save(InfoPath);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    $"Error saving contact information: {ErrorLog.Write(ex)}",
+                    "Error",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error
+                );
+                return;
+            }
+
+            LoadInfo();
 
             // Hiding Save Button and Showing Edit Button
             SaveModeButton.Visibility = Visibility.Collapsed;
+            CancelModeButton.Visibility = Visibility.Collapsed;
             EditModeButton.Visibility = Visibility.Visible;
 
             // Disabling Edit Mode
@@ -170,8 +224,7 @@ namespace NZFTC_EmployeeSystem.Views
       
         private void HelpButton_Click(object sender, RoutedEventArgs e)
         {
-            string helpMessage = "Contact / About Us Help\n\n" +
-                "This page displays company contact information and support details.\n\n";
+            string helpMessage = "This page displays company contact information and support details.\n\n";
 
             if (_currentUser.Role == "Admin")
             {
@@ -179,7 +232,7 @@ namespace NZFTC_EmployeeSystem.Views
                     "- Click 'Edit' to modify company information\n" +
                     "- Update announcements, contact details, and company info\n" +
                     "- Phone numbers can only contain numbers, spaces, hyphens, and parentheses\n" +
-                    "- Click 'Save' when finished to update the information\n\n";
+                    "- Click 'Save' when finished to update the information for everyone\n\n";
             }
 
             helpMessage += "Contact Information:\n" +

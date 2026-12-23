@@ -146,16 +146,10 @@ namespace NZFTC_EmployeeSystem.Views
                         DaysUntil = CalculateCountdown(h.Date)
                     }).ToList();
 
-               
-                    var displayHolidays = _allHolidays;
-
-                    if (_currentUser.Role == "Admin")
-                    {
-                        // Admins only see current and future holidays in the grid
-                        displayHolidays = _allHolidays
-                            .Where(h => h.Date >= DateTime.Today)
-                            .ToList();
-                    }
+                    // The grid only lists current and future holidays
+                    var displayHolidays = _allHolidays
+                        .Where(h => h.Date >= DateTime.Today)
+                        .ToList();
 
                     // Show holidays in the grid
                     if (HolidaysGrid != null)
@@ -193,30 +187,7 @@ namespace NZFTC_EmployeeSystem.Views
 
         private string CalculateCountdown(DateTime holidayDate)
         {
-            try
-            {
-                // Calculate the difference between today and the holiday date
-                var daysUntil = (holidayDate.Date - DateTime.Today).TotalDays;
-
-                // Return appropriate message based on how far away the holiday is
-                if (daysUntil < 0)
-                    return "Passed";
-                else if (daysUntil == 0)
-                    return "Today";
-                else if (daysUntil == 1)
-                    return "Tomorrow";
-                else if (daysUntil <= 7)
-                    return $"In {daysUntil} days";
-                else if (daysUntil <= 30)
-                    return $"In {Math.Ceiling(daysUntil / 7)} weeks";
-                else
-                    return $"In {Math.Ceiling(daysUntil / 30)} months";
-            }
-            catch (Exception ex)
-            {
-                System.Diagnostics.Debug.WriteLine($"Error calculating countdown: {ex.Message}");
-                return "Unknown";
-            }
+            return WorkCalendar.Countdown(holidayDate, DateTime.Today);
         }
 
         /// <summary>
@@ -486,6 +457,14 @@ namespace NZFTC_EmployeeSystem.Views
                         if (result != MessageBoxResult.Yes)
                             return;
 
+                        // Older copies of a yearly company holiday stop repeating too,
+                        // otherwise it would be added again next time the app starts
+                        if (holiday.Type == "Company" && holiday.IsRecurring)
+                        {
+                            foreach (var copy in db.Holidays.Where(h => h.Name == holiday.Name && h.Type == "Company"))
+                                copy.IsRecurring = false;
+                        }
+
                         // Step 4: Delete the holiday
                         db.Holidays.Remove(holiday);
                         db.SaveChanges();
@@ -532,7 +511,10 @@ namespace NZFTC_EmployeeSystem.Views
                 if (dashboardWindow != null)
                 {
                     // Use the dashboard's navigation method
-                    dashboardWindow.NavigateToLeaveManagement();
+                    if (_currentUser.Role == "Admin")
+                        dashboardWindow.NavigateToLeaveManagement();
+                    else
+                        dashboardWindow.NavigateToLeave();
                 }
                 else
                 {
@@ -556,26 +538,26 @@ namespace NZFTC_EmployeeSystem.Views
         {
             try
             {
-                string helpMessage = "Holidays Page Help\n\n" +
-                    "Holiday Calendar Timeline:\n" +
+                string helpMessage = "Coming Up:\n" +
                     "- View upcoming holidays in a visual timeline\n" +
                     "- See countdown to each holiday\n" +
-                    "- Cards show holiday name, date, type, and days remaining\n\n" +
+                    "- Each point shows the date, the name and how long to wait\n\n" +
                     "All Holidays Table:\n" +
-                    "- Complete list of all company holidays\n" +
+                    "- Complete list of the holidays still to come\n" +
                     "- Shows holiday name, date, type, countdown, and recurring status\n" +
                     "- Apply for Leave button navigates to leave request page\n";
 
                 if (_currentUser.Role == "Admin")
                 {
                     helpMessage += "\nAdmin Features:\n" +
-                        "- Click 'Add Holiday' button to show the form\n" +
+                        "- Click 'Add Holiday' button to show or hide the form\n" +
                         "- Fill in holiday details (name, date, type required)\n" +
-                        "- Check 'Recurring' for annual holidays like birthdays\n" +
+                        "- Tick 'Repeat this every year' for company days that come around again\n" +
                         "- Click 'Add Holiday' in form to save\n" +
                         "- Click 'Delete' button in table to remove holidays\n" +
                         "- System will confirm before deleting\n" +
-                        "- Duplicate date warnings help prevent errors";
+                        "- Duplicate date warnings help prevent errors\n" +
+                        "- New Zealand public holidays for next year are added by themselves";
                 }
 
                 MessageBox.Show(
@@ -604,14 +586,8 @@ namespace NZFTC_EmployeeSystem.Views
 
                 var searchText = HolidaySearchTextBox?.Text?.ToLower() ?? string.Empty;
 
-                // Start with all holidays or only future holidays for admins
-                var filteredHolidays = _allHolidays.AsEnumerable();
-
-                // Filter out passed holidays for admins
-                if (_currentUser.Role == "Admin")
-                {
-                    filteredHolidays = filteredHolidays.Where(h => h.Date >= DateTime.Today);
-                }
+                // Filter out passed holidays
+                var filteredHolidays = _allHolidays.Where(h => h.Date >= DateTime.Today);
 
                 // Apply search filter if search text is not empty
                 if (!string.IsNullOrWhiteSpace(searchText))

@@ -17,8 +17,8 @@ namespace NZFTC_EmployeeSystem.Views
     public partial class PayrollPage : Page
     {
         private readonly User _currentUser;
-        private List<Payslip> _allPayslips;  // Store all payslips for search filtering
-        private List<Payslip> _myPayslips;   // Store user's payslips
+        private List<Payslip> _allPayslips = new List<Payslip>();  // Store all payslips for search filtering
+        private List<Payslip> _myPayslips = new List<Payslip>();   // Store user's payslips
 
         public PayrollPage(User currentUser)
         {
@@ -27,9 +27,6 @@ namespace NZFTC_EmployeeSystem.Views
 
             try
             {
-                // Load payslip data first
-                LoadPayslipData();
-
                 // Configure page based on user role
                 if (_currentUser.Role != "Admin")
                 {
@@ -38,16 +35,21 @@ namespace NZFTC_EmployeeSystem.Views
                     // Start on My Payslips tab for employees (which is now index 1, but will be 0 after hiding All Payslips)
                     PayrollTabControl.SelectedItem = MyPayslipsTab;
 
-                    
+                    // Fill in any missing weeks before the list is loaded, so they show straight away
                     AutoGenerateMissingPayslips();
                 }
                 else
                 {
+                    IntroText.Text = "Payslips for all employees. Double-click a row to see full details, or right-click it to export.";
+                    // A payslip can be made up to the end of this week
+                    WeekEndingDatePicker.DisplayDateEnd = GetNextSunday(DateTime.Today);
                     // Admin can see everything
                     LoadEmployeeList();
                     // Admin starts on All Payslips tab
                     PayrollTabControl.SelectedItem = AllPayslipsTab;
                 }
+
+                LoadPayslipData();
             }
             catch (Exception ex)
             {
@@ -95,9 +97,9 @@ namespace NZFTC_EmployeeSystem.Views
                     int generatedCount = 0;
                     List<Payslip> newPayslips = new List<Payslip>();
 
-                    // Loop through each week from start date to current week
+                    // Loop through each week from start date to the last finished week
                     DateTime currentWeekStart = startDate;
-                    while (currentWeekStart <= today)
+                    while (currentWeekStart.AddDays(6) <= today)
                     {
                         // Week end (6 days after start for a 7-day week)
                         DateTime weekEnd = currentWeekStart.AddDays(6);
@@ -106,11 +108,7 @@ namespace NZFTC_EmployeeSystem.Views
                         if (!existingWeekEndings.Contains(weekEnd.Date))
                         {
                             // Calculate payslip amounts (assuming 40 hours per week)
-                            decimal weeklyHours = 40m;
-                            decimal hourlyRate = employee.Salary / 52m / 40m;  // Annual to hourly
-                            decimal grossSalary = Math.Round(hourlyRate * weeklyHours, 2, MidpointRounding.AwayFromZero);
-                            decimal taxDeduction = Math.Round(grossSalary * (employee.TaxRate / 100m), 2, MidpointRounding.AwayFromZero);
-                            decimal netSalary = grossSalary - taxDeduction;
+                            var pay = WeeklyPay.From(employee.Salary, employee.TaxRate);
 
                             // Create new payslip
                             var payslip = new Payslip
@@ -118,9 +116,9 @@ namespace NZFTC_EmployeeSystem.Views
                                 EmployeeId = employee.Id,
                                 PayPeriodStart = currentWeekStart,
                                 PayPeriodEnd = weekEnd,
-                                GrossSalary = grossSalary,
-                                TaxDeduction = taxDeduction,
-                                NetSalary = netSalary,
+                                GrossSalary = pay.Gross,
+                                TaxDeduction = pay.Tax,
+                                NetSalary = pay.Net,
                                 GeneratedDate = DateTime.Now,
                                 GeneratedByUserId = _currentUser.Id
                             };
@@ -200,11 +198,14 @@ namespace NZFTC_EmployeeSystem.Views
             {
                 using (var db = new AppDbContext())
                 {
-                    // Load ALL payslips with employee data for admin view
-                    _allPayslips = db.Payslips
-                        .Include(p => p.Employee)
-                        .OrderByDescending(p => p.PayPeriodEnd)
-                        .ToList();
+                    // Load ALL payslips with employee data for admin view only
+                    if (_currentUser.Role == "Admin")
+                    {
+                        _allPayslips = db.Payslips
+                            .Include(p => p.Employee)
+                            .OrderByDescending(p => p.PayPeriodEnd)
+                            .ToList();
+                    }
 
                     // Load only current user's payslips for employee view
                     _myPayslips = db.Payslips
@@ -215,6 +216,13 @@ namespace NZFTC_EmployeeSystem.Views
                     // Bind to appropriate grids
                     AllPayslipsGrid.ItemsSource = _allPayslips;
                     MyPayslipsGrid.ItemsSource = _myPayslips;
+
+                    // The big number above the list
+                    var latest = _myPayslips.FirstOrDefault();
+                    LatestPayText.Text = latest == null ? "No payslips yet" : $"{latest.NetSalary:C}";
+                    LatestPayNote.Text = latest == null
+                        ? "Your first one appears once you have worked a full week."
+                        : $"Take-home pay for the week ending {latest.PayPeriodEnd:d MMMM yyyy}";
                 }
             }
             catch (Exception ex)
@@ -293,6 +301,13 @@ namespace NZFTC_EmployeeSystem.Views
             AllPayslipsGrid.ItemsSource = filtered;
         }
 
+        // Pay weeks end on a Sunday, so any other day moves on to the Sunday of its week
+        private void WeekEndingDatePicker_SelectedDateChanged(object? sender, SelectionChangedEventArgs e)
+        {
+            if (WeekEndingDatePicker.SelectedDate is DateTime picked && picked.DayOfWeek != DayOfWeek.Sunday)
+                WeekEndingDatePicker.SelectedDate = GetNextSunday(picked);
+        }
+
         /// <summary>
         /// Generate payslip button - creates new payslip for selected employee
         /// </summary>
@@ -311,25 +326,38 @@ namespace NZFTC_EmployeeSystem.Views
                 return;
             }
 
-            var employee = EmployeeComboBox.SelectedItem as Employee;
-            var weekEnd = WeekEndingDatePicker.SelectedDate.Value.Date;
+            var employee = (Employee)EmployeeComboBox.SelectedItem;
+            var weekEnd = GetNextSunday(WeekEndingDatePicker.SelectedDate.Value.Date);
 
             // Calculate week start (6 days before week end)
             var weekStart = weekEnd.AddDays(-6);
+
+            if (weekEnd > GetNextSunday(DateTime.Today))
+            {
+                MessageBox.Show("That week hasn't started yet. Please pick this week or an earlier one.", "Validation Error");
+                return;
+            }
+
+            if (weekEnd < employee.HireDate.Date)
+            {
+                MessageBox.Show($"{employee.FullName} only started on {employee.HireDate:d MMMM yyyy}, so there is no pay for that week.", "Validation Error");
+                return;
+            }
 
             try
             {
                 using (var db = new AppDbContext())
                 {
-                    // Check if payslip already exists for this period
+                    // Check if a payslip already covers any of this period
                     var existing = db.Payslips
                         .FirstOrDefault(p => p.EmployeeId == employee.Id &&
-                                             p.PayPeriodEnd.Date == weekEnd);
+                                             p.PayPeriodStart <= weekEnd &&
+                                             p.PayPeriodEnd >= weekStart);
 
                     if (existing != null)
                     {
                         MessageBox.Show(
-                            "A payslip already exists for this employee and week ending date.",
+                            $"A payslip already covers {existing.PayPeriodStart:d MMM yyyy} to {existing.PayPeriodEnd:d MMM yyyy} for this employee.",
                             "Duplicate Payslip",
                             MessageBoxButton.OK,
                             MessageBoxImage.Warning);
@@ -337,11 +365,7 @@ namespace NZFTC_EmployeeSystem.Views
                     }
 
                     // Calculate payslip amounts
-                    decimal weeklyHours = 40m;
-                    decimal hourlyRate = employee.Salary / 52m / 40m;
-                    decimal grossSalary = Math.Round(hourlyRate * weeklyHours, 2, MidpointRounding.AwayFromZero);
-                    decimal taxDeduction = Math.Round(grossSalary * (employee.TaxRate / 100m), 2, MidpointRounding.AwayFromZero);
-                    decimal netSalary = grossSalary - taxDeduction;
+                    var pay = WeeklyPay.From(employee.Salary, employee.TaxRate);
 
                     // Create new payslip
                     var payslip = new Payslip
@@ -349,9 +373,9 @@ namespace NZFTC_EmployeeSystem.Views
                         EmployeeId = employee.Id,
                         PayPeriodStart = weekStart,
                         PayPeriodEnd = weekEnd,
-                        GrossSalary = grossSalary,
-                        TaxDeduction = taxDeduction,
-                        NetSalary = netSalary,
+                        GrossSalary = pay.Gross,
+                        TaxDeduction = pay.Tax,
+                        NetSalary = pay.Net,
                         GeneratedDate = DateTime.Now,
                         GeneratedByUserId = _currentUser.Id
                     };
@@ -363,7 +387,7 @@ namespace NZFTC_EmployeeSystem.Views
                         $"Payslip generated successfully!\n\n" +
                         $"Employee: {employee.FullName}\n" +
                         $"Period: {weekStart:dd/MM/yyyy} - {weekEnd:dd/MM/yyyy}\n" +
-                        $"Net Pay: {netSalary:C}",
+                        $"Net Pay: {pay.Net:C}",
                         "Success",
                         MessageBoxButton.OK,
                         MessageBoxImage.Information);
@@ -420,11 +444,10 @@ namespace NZFTC_EmployeeSystem.Views
                     var generatedBy = db.Users.Find(payslip.GeneratedByUserId);
 
                     // Calculate hours and rate for display
-                    decimal hours = 40m;
-                    decimal hourlyRate = employee != null ? employee.Salary / 52m / 40m : 0m;
+                    decimal hours = WeeklyPay.Hours;
+                    decimal hourlyRate = WeeklyPay.HourlyRate(payslip.GrossSalary);
 
-                    var details = $"PAYSLIP DETAILS\n\n" +
-                                  $"Employee: {employee?.FullName ?? "Unknown"}\n" +
+                    var details = $"Employee: {employee?.FullName ?? "Unknown"}\n" +
                                   $"Department: {employee?.Department?.Name ?? "N/A"}\n" +
                                   $"Employee ID: {payslip.EmployeeId}\n\n" +
                                   $"PAY PERIOD\n" +
@@ -435,7 +458,7 @@ namespace NZFTC_EmployeeSystem.Views
                                   $"Hourly Rate: {hourlyRate:C}\n" +
                                   $"Gross Pay: {payslip.GrossSalary:C}\n\n" +
                                   $"DEDUCTIONS\n" +
-                                  $"Tax Rate: {employee?.TaxRate ?? 0}%\n" +
+                                  $"Tax Rate: {WeeklyPay.TaxRate(payslip.GrossSalary, payslip.TaxDeduction)}%\n" +
                                   $"Tax Deducted: {payslip.TaxDeduction:C}\n\n" +
                                   $"NET PAY: {payslip.NetSalary:C}\n\n" +
                                   $"Generated: {payslip.GeneratedDate:dd/MM/yyyy HH:mm:ss}\n" +
@@ -483,7 +506,7 @@ namespace NZFTC_EmployeeSystem.Views
                         // Write CSV header
                         writer.WriteLine("Payslip Export - NZFTC Employee System");
                         writer.WriteLine($"Generated: {DateTime.Now:dd/MM/yyyy HH:mm:ss}");
-                        writer.WriteLine($"Generated By: {_currentUser.Username}");
+                        writer.WriteLine($"\"Generated By: {CsvText.Escape(_currentUser.Username)}\"");
                         writer.WriteLine("");
                         writer.WriteLine("Payslip ID,Employee ID,Employee Name,Department," +
                                          "Period Start,Period End,Hours,Hourly Rate,Gross Pay," +
@@ -500,23 +523,23 @@ namespace NZFTC_EmployeeSystem.Views
                                 var generatedBy = db.Users.Find(payslip.GeneratedByUserId);
 
                                 // Calculate hours and rate for display
-                                decimal hours = 40m;  // Standard week
-                                decimal hourlyRate = employee != null ? employee.Salary / 52m / 40m : 0m;
+                                decimal hours = WeeklyPay.Hours;
+                                decimal hourlyRate = WeeklyPay.HourlyRate(payslip.GrossSalary);
 
                                 writer.WriteLine($"{payslip.Id}," +
                                                  $"{payslip.EmployeeId}," +
-                                                 $"\"{payslip.Employee?.FullName ?? "Unknown"}\"," +
-                                                 $"\"{employee?.Department?.Name ?? "N/A"}\"," +
+                                                 $"\"{CsvText.Escape(employee?.FullName ?? "Unknown")}\"," +
+                                                 $"\"{CsvText.Escape(employee?.Department?.Name ?? "N/A")}\"," +
                                                  $"{payslip.PayPeriodStart:dd/MM/yyyy}," +
                                                  $"{payslip.PayPeriodEnd:dd/MM/yyyy}," +
                                                  $"{hours}," +
                                                  $"{hourlyRate:F2}," +
                                                  $"{payslip.GrossSalary:F2}," +
-                                                 $"{employee?.TaxRate ?? 0}," +
+                                                 $"{WeeklyPay.TaxRate(payslip.GrossSalary, payslip.TaxDeduction)}," +
                                                  $"{payslip.TaxDeduction:F2}," +
                                                  $"{payslip.NetSalary:F2}," +
                                                  $"{payslip.GeneratedDate:dd/MM/yyyy HH:mm:ss}," +
-                                                 $"\"{generatedBy?.Username ?? "System"}\"");
+                                                 $"\"{CsvText.Escape(generatedBy?.Username ?? "System")}\"");
                             }
                         }
                     }
@@ -601,26 +624,24 @@ namespace NZFTC_EmployeeSystem.Views
 
             if (_currentUser.Role == "Admin")
             {
-                helpMessage = @"Payroll Information & Help - ADMINISTRATOR
-
-HOW TO USE THIS PAGE:
+                helpMessage = @"HOW TO USE THIS PAGE:
 
 All Payslips Tab:
 • View payslips for all employees in the organization
 • Use the search box to filter by employee name
 • Double-click any payslip row to view full details
 • Click 'Refresh' to reload payslip data from the database
-• Click 'Export Visible Payslips' to save current view to CSV
+• Click 'Export Visible' to save current view to CSV
 
 Generate Weekly Payslip Section:
 1. Select an employee from the dropdown (searchable)
-2. Choose the week ending date (typically a Sunday)
+2. Choose the week. Any day moves on to the Sunday that ends its week
 3. Click 'Generate' to create the payslip
 4. System automatically calculates gross pay, tax, and net pay
 5. Click 'Clear' to reset the form
 
 Tips for Administrators:
-• Payslips are automatically generated for employees from their hire date
+• An employee's missing payslips are filled in from their hire date when they open My Pay
 • The system uses a standard 40-hour work week for calculations
 • Week periods run Monday to Sunday
 • Duplicate payslips for the same period are prevented
@@ -635,9 +656,9 @@ Key Employer Obligations:
 • Deduct and pay PAYE tax to Inland Revenue (IRD)
 • Provide accurate payslips showing all deductions
 • Keep wage and time records for 6 years
-• Pay at least minimum wage ($23.15/hour as of 2024)
+• Pay at least minimum wage ($23.95/hour from 1 April 2026)
 • Calculate holiday pay correctly
-• Deduct and pay ACC earner levies (1.53%)
+• Deduct and pay ACC earner levies (1.75%)
 
 Essential Terms:
 
@@ -649,18 +670,18 @@ Tax Code examples:
 • S/SH: Secondary job or with student loan
 • ST: Special rate from IRD
 
-NZ TAX RATES (2024/2025):
-• Up to $14,000: 10.5%
-• $14,001 - $48,000: 17.5%
-• $48,001 - $70,000: 30%
-• $70,001 - $180,000: 33%
+NZ TAX RATES (from 1 April 2025):
+• Up to $15,600: 10.5%
+• $15,601 - $53,500: 17.5%
+• $53,501 - $78,100: 30%
+• $78,101 - $180,000: 33%
 • Over $180,000: 39%
 
-Note: ACC levy (1.53%) and student loan payments (12%) are additional
+Note: ACC levy (1.75%) and student loan payments (12%) are additional
 
 COMMON DEDUCTIONS:
 Mandatory: PAYE Tax, ACC Earner Levy
-Voluntary: KiwiSaver (3–10%), Student Loan (12% over threshold)
+Voluntary: KiwiSaver (3.5–10%), Student Loan (12% over threshold)
 
 RECORD KEEPING (6 years minimum):
 • Wage and time records
@@ -676,15 +697,14 @@ FOR MORE INFORMATION:
             }
             else
             {
-                helpMessage = @"Payroll Information & Help - EMPLOYEE
-
-HOW TO USE THIS PAGE:
+                helpMessage = @"HOW TO USE THIS PAGE:
 
 My Payslips Tab:
 • View all your payslips
 • Payslips generated automatically each week
 • Double-click any row to see full details
 • Click 'Export My Payslips' to save records
+• Hourly and tax rates are the ones that applied that week
 
 Understanding Your Payslip:
 • Period: Week you worked (Monday–Sunday)
@@ -717,15 +737,15 @@ UNDERSTANDING YOUR PAY:
 Example Calculation:
 Gross: $1,000 (40 h × $25/h)
 Tax (17.5%): -$175
-ACC (1.53%): -$15
-KiwiSaver (3%): -$30
-Net Pay: $780
+ACC (1.75%): -$17.50
+KiwiSaver (3.5%): -$35
+Net Pay: $772.50
 
-NZ TAX RATES (2024/2025):
-• Up to $14,000/year: 10.5%
-• $14,001–$48,000: 17.5%
-• $48,001–$70,000: 30%
-• $70,001–$180,000: 33%
+NZ TAX RATES (from 1 April 2025):
+• Up to $15,600/year: 10.5%
+• $15,601–$53,500: 17.5%
+• $53,501–$78,100: 30%
+• $78,101–$180,000: 33%
 • Over $180,000: 39%
 
 Tax Codes:
@@ -733,10 +753,10 @@ M (main job), S/SH (secondary or with student loan)
 Update at www.ird.govt.nz or call 0800 227 774
 
 COMMON DEDUCTIONS:
-Must: PAYE Tax, ACC (1.53%)
-Optional: KiwiSaver (3–10%), Student Loan (12% over threshold)
+Must: PAYE Tax, ACC (1.75%)
+Optional: KiwiSaver (3.5–10%), Student Loan (12% over threshold)
 
-MINIMUM WAGE (Apr 2024): $23.15/hour
+MINIMUM WAGE (from 1 April 2026): $23.95/hour
 
 HOLIDAY PAY (summary):
 • Annual Leave: 4 weeks/year after 12 months
@@ -749,9 +769,9 @@ IF YOUR PAY IS WRONG:
 4) Contact Employment NZ if unresolved: 0800 209 020
 
 KIWISAVER:
-• Your choice: 3%, 4%, 6%, 8%, 10%
-• Employer contributes min 3%
-• Government contribution up to $521/year (conditions apply)
+• Your choice: 3.5%, 4%, 6%, 8%, 10%
+• Employer contributes min 3.5%
+• Government contribution up to $260.72/year (conditions apply)
 
 This system calculates weekly payslips using:
 • Your annual salary
@@ -847,42 +867,42 @@ This system calculates weekly payslips using:
                             // Write CSV header
                             writer.WriteLine("NZFTC Employee System - Payslip Export");
                             writer.WriteLine($"Generated: {DateTime.Now:dd/MM/yyyy HH:mm:ss}");
-                            writer.WriteLine($"Exported By: {_currentUser.Username}");
+                            writer.WriteLine($"\"Exported By: {CsvText.Escape(_currentUser.Username)}\"");
                             writer.WriteLine("");
 
                             // Write payslip details
-                            writer.WriteLine("=== PAYSLIP DETAILS ===");
+                            writer.WriteLine("PAYSLIP DETAILS");
                             writer.WriteLine($"Payslip ID:,{payslip.Id}");
                             writer.WriteLine($"Employee ID:,{payslip.EmployeeId}");
-                            writer.WriteLine($"Employee Name:,{employee?.FullName ?? "Unknown"}");
-                            writer.WriteLine($"Department:,{employee?.Department?.Name ?? "N/A"}");
+                            writer.WriteLine($"Employee Name:,\"{CsvText.Escape(employee?.FullName ?? "Unknown")}\"");
+                            writer.WriteLine($"Department:,\"{CsvText.Escape(employee?.Department?.Name ?? "N/A")}\"");
                             writer.WriteLine("");
 
-                            writer.WriteLine("=== PAY PERIOD ===");
+                            writer.WriteLine("PAY PERIOD");
                             writer.WriteLine($"Period Start:,{payslip.PayPeriodStart:dd/MM/yyyy}");
                             writer.WriteLine($"Period End:,{payslip.PayPeriodEnd:dd/MM/yyyy}");
                             writer.WriteLine("");
 
-                            writer.WriteLine("=== EARNINGS ===");
-                            decimal hours = 40m;
-                            decimal hourlyRate = employee != null ? employee.Salary / 52m / 40m : 0m;
+                            writer.WriteLine("EARNINGS");
+                            decimal hours = WeeklyPay.Hours;
+                            decimal hourlyRate = WeeklyPay.HourlyRate(payslip.GrossSalary);
                             writer.WriteLine($"Hours Worked:,{hours}");
                             writer.WriteLine($"Hourly Rate:,${hourlyRate:F2}");
                             writer.WriteLine($"Gross Pay:,${payslip.GrossSalary:F2}");
                             writer.WriteLine("");
 
-                            writer.WriteLine("=== DEDUCTIONS ===");
-                            writer.WriteLine($"Tax Rate:,{employee?.TaxRate ?? 0}%");
+                            writer.WriteLine("DEDUCTIONS");
+                            writer.WriteLine($"Tax Rate:,{WeeklyPay.TaxRate(payslip.GrossSalary, payslip.TaxDeduction)}%");
                             writer.WriteLine($"Tax Deducted:,${payslip.TaxDeduction:F2}");
                             writer.WriteLine("");
 
-                            writer.WriteLine("=== NET PAY ===");
+                            writer.WriteLine("NET PAY");
                             writer.WriteLine($"Net Pay:,${payslip.NetSalary:F2}");
                             writer.WriteLine("");
 
-                            writer.WriteLine("=== GENERATION INFO ===");
+                            writer.WriteLine("GENERATION INFO");
                             writer.WriteLine($"Generated Date:,{payslip.GeneratedDate:dd/MM/yyyy HH:mm:ss}");
-                            writer.WriteLine($"Generated By:,{generatedBy?.Username ?? "System"}");
+                            writer.WriteLine($"Generated By:,\"{CsvText.Escape(generatedBy?.Username ?? "System")}\"");
                         }
 
                         MessageBox.Show(

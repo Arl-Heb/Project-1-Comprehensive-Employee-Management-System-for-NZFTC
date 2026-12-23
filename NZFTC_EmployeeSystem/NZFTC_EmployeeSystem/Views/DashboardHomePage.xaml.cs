@@ -1,5 +1,4 @@
 using System;
-using System.IO;
 using System.Linq;
 using System.Net.Http;
 using System.Threading.Tasks;
@@ -7,10 +6,11 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
-using System.Windows.Media.Imaging;
+using MaterialDesignThemes.Wpf;
 using Newtonsoft.Json.Linq;
 using NZFTC_EmployeeSystem.Data;
 using NZFTC_EmployeeSystem.Models;
+using NZFTC_EmployeeSystem.Themes;
 using Path = System.Windows.Shapes.Path;
 using Ellipse = System.Windows.Shapes.Ellipse;
 using Line = System.Windows.Shapes.Line;
@@ -28,8 +28,10 @@ namespace NZFTC_EmployeeSystem.Views
             _currentUser = currentUser;
             _dbContext = new AppDbContext();
 
-            LoadBuildingImage();
+            LoadGreeting();
             LoadSummary();
+            LoadNextHoliday();
+            LoadChart();
             CustomizeQuickLinks();
             LoadWeatherData();
 
@@ -42,34 +44,43 @@ namespace NZFTC_EmployeeSystem.Views
             if (_currentUser.Role == "Admin")
             {
                 LeaveManagementButton.Content = "Leave Management";
+                Look.SetIcon(LeaveManagementButton, PackIconKind.CalendarCheckOutline);
                 LeaveManagementButton.Click += LeaveManagement_Click;
 
                 PayrollButton.Content = "Payroll";
+                Look.SetIcon(PayrollButton, PackIconKind.CashMultiple);
                 PayrollButton.Click += Payroll_Click;
 
                 DepartmentsButton.Content = "Departments";
+                Look.SetIcon(DepartmentsButton, PackIconKind.OfficeBuildingOutline);
                 DepartmentsButton.Click += Departments_Click;
             }
             else if (_currentUser.Role == "Employee")
             {
                 LeaveManagementButton.Content = "My Leave";
+                Look.SetIcon(LeaveManagementButton, PackIconKind.BagSuitcaseOutline);
                 LeaveManagementButton.Click += MyLeave_Click;
 
                 PayrollButton.Content = "My Pay";
+                Look.SetIcon(PayrollButton, PackIconKind.CashMultiple);
                 PayrollButton.Click += MyPay_Click;
 
                 DepartmentsButton.Content = "My Training";
+                Look.SetIcon(DepartmentsButton, PackIconKind.SchoolOutline);
                 DepartmentsButton.Click += MyTraining_Click;
             }
             else if (_currentUser.Role == "Workplace Trainer")
             {
                 LeaveManagementButton.Content = "Employee Management";
+                Look.SetIcon(LeaveManagementButton, PackIconKind.AccountGroupOutline);
                 LeaveManagementButton.Click += EmployeeManagement_Click;
 
                 PayrollButton.Content = "Training Records";
+                Look.SetIcon(PayrollButton, PackIconKind.SchoolOutline);
                 PayrollButton.Click += TrainingRecords_Click;
 
                 DepartmentsButton.Content = "Departments";
+                Look.SetIcon(DepartmentsButton, PackIconKind.OfficeBuildingOutline);
                 DepartmentsButton.Click += Departments_Click;
             }
         }
@@ -107,7 +118,7 @@ namespace NZFTC_EmployeeSystem.Views
             var dashboardWindow = Window.GetWindow(this) as DashboardWindow;
             if (dashboardWindow != null)
             {
-                dashboardWindow.NavigateToLeaveManagement();
+                dashboardWindow.NavigateToLeave();
             }
         }
 
@@ -147,76 +158,27 @@ namespace NZFTC_EmployeeSystem.Views
             }
         }
 
-        // Below tries multiple paths to load building image
-        private void LoadBuildingImage()
+        // Below fills in the greeting at the top
+        private void LoadGreeting()
         {
-            try
-            {
-                var baseDir = AppDomain.CurrentDomain.BaseDirectory;
-                var projectRoot = Directory.GetParent(baseDir)?.Parent?.Parent?.Parent?.FullName;
-
-                string[] possiblePaths = new string[]
-                {
-                    projectRoot != null ? System.IO.Path.Combine(projectRoot, "Images", "building.png") : null,
-                    System.IO.Path.Combine(baseDir, "Images", "building.png"),
-                    System.IO.Path.Combine(Directory.GetParent(baseDir)?.FullName ?? baseDir, "Images", "building.png"),
-                    System.IO.Path.Combine(baseDir, "building.png"),
-                    projectRoot != null ? System.IO.Path.Combine(projectRoot, "NZFTC_EmployeeSystem", "Images", "building.png") : null
-                };
-
-                foreach (var path in possiblePaths)
-                {
-                    if (path == null)
-                        continue;
-
-                    if (File.Exists(path))
-                    {
-                        try
-                        {
-                            var bitmap = new BitmapImage();
-                            bitmap.BeginInit();
-                            bitmap.UriSource = new Uri(path, UriKind.Absolute);
-                            bitmap.CacheOption = BitmapCacheOption.OnLoad;
-                            bitmap.EndInit();
-
-                            BuildingImage.Source = bitmap;
-                            ImagePlaceholder.Visibility = Visibility.Collapsed;
-                            return;
-                        }
-                        catch
-                        {
-                            continue;
-                        }
-                    }
-                }
-
-                ShowImagePlaceholder();
-            }
-            catch (Exception ex)
-            {
-                ShowImagePlaceholder();
-                System.Diagnostics.Debug.WriteLine($"Error loading building image: {ex.Message}");
-            }
-        }
-
-        private void ShowImagePlaceholder()
-        {
-            ImagePlaceholder.Visibility = Visibility.Visible;
-            BuildingImage.Source = null;
+            var firstName = _currentUser.Employee?.FirstName ?? _currentUser.Username;
+            GreetingText.Text = $"Kia ora, {firstName}";
+            TodayText.Text = DateTime.Today.ToString("dddd d MMMM yyyy");
         }
 
         // Below loads statistics from database
         private void LoadSummary()
         {
             // Total Employees - shown to all users
-            TotalEmployeesText.Text = _dbContext.Employees.Count().ToString();
+            // People who have left stay in the database but aren't counted
+            TotalEmployeesText.Text = _dbContext.Employees.Count(e => e.IsActive).ToString();
 
             // For Employees - show only their own requests
             if (_currentUser.Role == "Employee")
             {
                 // Update labels to be personal
-                LeaveRequestsLabel.Text = "My Leave Requests";
-                GrievancesLabel.Text = "My Grievances";
+                LeaveRequestsLabel.Text = "My Pending Leave";
+                GrievancesLabel.Text = "My Open Grievances";
 
                 // Filter by current employee's ID only
                 PendingLeaveText.Text = _dbContext.LeaveRequests
@@ -224,7 +186,7 @@ namespace NZFTC_EmployeeSystem.Views
                     .ToString();
 
                 OpenGrievanceText.Text = _dbContext.Grievances
-                    .Count(g => g.EmployeeId == _currentUser.EmployeeId && g.Status == "Open")
+                    .Count(g => g.EmployeeId == _currentUser.EmployeeId && g.Status != "Closed")
                     .ToString();
             }
             // For Admin/Trainer - show all pending requests (company-wide)
@@ -240,9 +202,20 @@ namespace NZFTC_EmployeeSystem.Views
                     .ToString();
 
                 OpenGrievanceText.Text = _dbContext.Grievances
-                    .Count(g => g.Status == "Open")
+                    .Count(g => g.Status != "Closed")
                     .ToString();
             }
+        }
+
+        // Below shows the next public holiday that everyone gets
+        private void LoadNextHoliday()
+        {
+            var next = WorkCalendar.ForYear(DateTime.Today.Year)
+                .Concat(WorkCalendar.ForYear(DateTime.Today.Year + 1))
+                .First(h => h.IsNational && h.Date >= DateTime.Today);
+
+            NextHolidayText.Text = next.Name;
+            NextHolidayDateText.Text = $"{next.Date:dddd d MMMM}, {WorkCalendar.Countdown(next.Date, DateTime.Today).ToLower()}";
         }
 
         // Below loads live weather data from Open-Meteo API free
@@ -278,6 +251,7 @@ namespace NZFTC_EmployeeSystem.Views
                     Dispatcher.Invoke(() =>
                     {
                         WeatherTemperatureText.Text = Math.Round(temperature).ToString();
+                        WeatherNowPanel.Visibility = Visibility.Visible;
                         WeatherDescriptionText.Text = $"{description} - {windDir} {Math.Round(windSpeed)} km/h";
 
                         // Display animated weather icon
@@ -287,18 +261,18 @@ namespace NZFTC_EmployeeSystem.Views
             }
             catch (HttpRequestException)
             {
-                // Network error - show fallback data
-                ShowFallbackWeather("Unable to connect to weather service");
+                // Network error
+                ShowFallbackWeather("Can't reach the weather service right now");
             }
             catch (TaskCanceledException)
             {
-                // Timeout - show fallback data
-                ShowFallbackWeather("Weather service timeout");
+                // Timeout
+                ShowFallbackWeather("The weather service took too long to answer");
             }
             catch (Exception ex)
             {
-                // Any other error - show fallback data
-                ShowFallbackWeather($"Weather unavailable");
+                // Any other error
+                ShowFallbackWeather("Weather unavailable");
                 System.Diagnostics.Debug.WriteLine($"Weather API Error: {ex.Message}");
             }
         }
@@ -348,15 +322,13 @@ namespace NZFTC_EmployeeSystem.Views
             return directions[index];
         }
 
-        // Below shows fallback weather data when API fails
+        // Below says so when there is no weather to show, rather than making some up
         private void ShowFallbackWeather(string reason)
         {
             Dispatcher.Invoke(() =>
             {
-                WeatherTemperatureText.Text = "18";
-                WeatherDescriptionText.Text = "Clear Skies - NE 15 km/h";
-                DisplayWeatherIcon(0); // Clear sky icon
-                System.Diagnostics.Debug.WriteLine($"Using fallback weather: {reason}");
+                WeatherNowPanel.Visibility = Visibility.Collapsed;
+                WeatherDescriptionText.Text = reason;
             });
         }
 
@@ -692,12 +664,14 @@ namespace NZFTC_EmployeeSystem.Views
 
         private void HelpButton_Click(object sender, RoutedEventArgs e)
         {
-            string helpMessage = "Dashboard Overview Help\n\n" +
-                "This dashboard provides a quick overview of company statistics and shortcuts to common tasks.\n\n" +
+            string helpMessage = "This dashboard provides a quick overview of company statistics and shortcuts to common tasks.\n\n" +
                 "Statistics Cards:\n" +
                 "- Total Employees: Shows the current number of active employees\n" +
                 "- Pending Leave Requests: Leave requests awaiting approval\n" +
                 "- Open Grievances: Unresolved employee grievances\n\n" +
+                "Chart:\n" +
+                "- Admins see who is away over the next three weeks\n" +
+                "- Trainers see how much training is finished, and employees see their own leave\n\n" +
                 "Quick Links:\n" +
                 "- Use the buttons on the right to quickly navigate to frequently used pages\n" +
                 "- Button labels change based on your role (Admin, Employee, or Trainer)\n\n" +

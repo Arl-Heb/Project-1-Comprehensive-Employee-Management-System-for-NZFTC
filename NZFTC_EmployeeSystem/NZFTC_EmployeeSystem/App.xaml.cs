@@ -38,6 +38,7 @@ namespace NZFTC_EmployeeSystem
                     // Create database and seed data if it doesn't exist
                     // This runs silently - no console output or message boxes
                     db.Database.EnsureCreated();
+                    NewTables.AddMissing(db);
                     HolidayTopUp.Run(db, System.DateTime.Today);
                 }
             }

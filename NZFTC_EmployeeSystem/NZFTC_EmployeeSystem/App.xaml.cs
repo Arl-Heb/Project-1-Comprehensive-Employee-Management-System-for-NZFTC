@@ -1,4 +1,6 @@
+using System.Globalization;
 using System.Windows;
+using System.Windows.Markup;
 using Microsoft.EntityFrameworkCore;
 using NZFTC_EmployeeSystem.Data;
 
@@ -9,6 +11,14 @@ namespace NZFTC_EmployeeSystem
         protected override void OnStartup(StartupEventArgs e)
         {
             base.OnStartup(e);
+
+            // Show dates and money the New Zealand way whatever the computer is set to
+            var newZealand = new CultureInfo("en-NZ");
+            CultureInfo.DefaultThreadCurrentCulture = newZealand;
+            CultureInfo.CurrentCulture = newZealand;
+            FrameworkElement.LanguageProperty.OverrideMetadata(
+                typeof(FrameworkElement),
+                new FrameworkPropertyMetadata(XmlLanguage.GetLanguage("en-NZ")));
 
             // Initialize database silently in the background
             InitializeDatabase();
@@ -28,6 +38,7 @@ namespace NZFTC_EmployeeSystem
                     // Create database and seed data if it doesn't exist
                     // This runs silently - no console output or message boxes
                     db.Database.EnsureCreated();
+                    HolidayTopUp.Run(db, System.DateTime.Today);
                 }
             }
             catch (System.Exception ex)

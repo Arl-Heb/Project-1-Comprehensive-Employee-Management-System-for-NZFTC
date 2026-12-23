@@ -6,6 +6,7 @@
 		<UseWPF>true</UseWPF>
 		<Nullable>enable</Nullable>
 		<ImplicitUsings>enable</ImplicitUsings>
+		<ApplicationIcon>Images\app.ico</ApplicationIcon>
 	</PropertyGroup>
 
 	<ItemGroup>
@@ -20,12 +21,16 @@
 	  <None Remove="Images\frog.jpg" />
 	  <None Remove="Images\frog.png" />
 	  <None Remove="Images\hamster.png" />
+	  <None Remove="Images\building.png" />
 	  <None Remove="Images\logo.png" />
 	  <None Remove="Images\panda.png" />
 	</ItemGroup>
 
 	<ItemGroup>
+	  <Resource Include="Images\app.ico" />
 	  <Resource Include="Images\bee.png" />
+	  <Resource Include="Images\building.png" />
+	  <Resource Include="Fonts\*.ttf" />
 	</ItemGroup>
 
 	<ItemGroup>

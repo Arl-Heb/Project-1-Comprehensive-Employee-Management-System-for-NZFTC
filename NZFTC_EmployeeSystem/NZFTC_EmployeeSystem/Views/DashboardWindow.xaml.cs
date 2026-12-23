@@ -6,6 +6,7 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
@@ -42,6 +43,9 @@ namespace NZFTC_EmployeeSystem.Views
             // Customize menu based on user role
             CustomizeMenuForRole();
 
+            // Keep the bell up to date
+            StartBell();
+
             // Automatically load Dashboard page on startup
             ContentFrame.Navigate(new DashboardHomePage(_currentUser));
             SetActiveButton("Dashboard");
@@ -53,6 +57,8 @@ namespace NZFTC_EmployeeSystem.Views
         {
             while (ContentFrame.CanGoBack)
                 ContentFrame.RemoveBackEntry();
+
+            CountUnreadNotices();
         }
 
 
@@ -255,11 +261,26 @@ namespace NZFTC_EmployeeSystem.Views
             return Path.Combine(picturesFolder, fileName);
         }
 
+        // Menu buttons for the pages added after the first version. They all behave the same,
+        // so the methods below can loop over them. The hidden ones are inside hidden panels
+        private (string Name, Button Expanded, Button Collapsed)[] LaterPages => new[]
+        {
+            ("Calendar", CalendarButtonExpanded, CalendarButtonCollapsed),
+            ("Expenses", ExpensesButtonExpanded, ExpensesButtonCollapsed),
+            ("People", PeopleButtonExpanded, PeopleButtonCollapsed),
+            ("News", NewsButtonExpanded, NewsButtonCollapsed),
+            ("Reports", ReportsButtonExpanded, ReportsButtonCollapsed),
+            ("ActivityLog", ActivityLogButtonExpanded, ActivityLogButtonCollapsed)
+        };
+
         /// Updates all menu buttons to show which page is currently active
         /// Sets Tag="Active" on the current page button to light the button up
 
         private void SetActiveButton(string buttonName)
         {
+            foreach (var page in LaterPages)
+                page.Expanded.Tag = page.Collapsed.Tag = page.Name == buttonName ? "Active" : null;
+
             // Clear all button active states first
             DashboardButtonExpanded.Tag = null;
             DashboardButtonCollapsed.Tag = null;
@@ -431,6 +452,12 @@ namespace NZFTC_EmployeeSystem.Views
         {
             BrandText.Visibility = Visibility.Visible;
 
+            foreach (var page in LaterPages)
+            {
+                page.Expanded.Visibility = Visibility.Visible;
+                page.Collapsed.Visibility = Visibility.Collapsed;
+            }
+
             // Dashboard button
             DashboardButtonExpanded.Visibility = Visibility.Visible;
             DashboardButtonCollapsed.Visibility = Visibility.Collapsed;
@@ -507,6 +534,12 @@ namespace NZFTC_EmployeeSystem.Views
         private void ShowCollapsedButtons()
         {
             BrandText.Visibility = Visibility.Collapsed;
+
+            foreach (var page in LaterPages)
+            {
+                page.Expanded.Visibility = Visibility.Collapsed;
+                page.Collapsed.Visibility = Visibility.Visible;
+            }
 
             // Dashboard button
             DashboardButtonExpanded.Visibility = Visibility.Collapsed;
@@ -810,6 +843,108 @@ namespace NZFTC_EmployeeSystem.Views
             }
         }
 
+        /// <summary>
+        /// Navigates to the Calendar, available to all roles
+        /// </summary>
+        private void Calendar_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                ContentFrame.Navigate(new CalendarPage(_currentUser));
+                PageTitleText.Text = "Calendar";
+                SetActiveButton("Calendar");
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error loading Calendar page: {ErrorLog.Write(ex)}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        /// <summary>
+        /// Navigates to the staff directory, available to all roles
+        /// </summary>
+        private void People_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                ContentFrame.Navigate(new PeoplePage());
+                PageTitleText.Text = "People";
+                SetActiveButton("People");
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error loading People page: {ErrorLog.Write(ex)}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        /// <summary>
+        /// Navigates to company news, available to all roles
+        /// </summary>
+        private void News_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                ContentFrame.Navigate(new NewsPage(_currentUser));
+                PageTitleText.Text = "News";
+                SetActiveButton("News");
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error loading News page: {ErrorLog.Write(ex)}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        /// <summary>
+        /// Navigates to Expenses. Everyone can claim, admins also approve
+        /// </summary>
+        private void Expenses_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                ContentFrame.Navigate(new ExpensesPage(_currentUser));
+                PageTitleText.Text = "Expenses";
+                SetActiveButton("Expenses");
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error loading Expenses page: {ErrorLog.Write(ex)}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        /// <summary>
+        /// Navigates to Reports (admin-only)
+        /// </summary>
+        private void Reports_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                ContentFrame.Navigate(new ReportsPage(_currentUser));
+                PageTitleText.Text = "Reports";
+                SetActiveButton("Reports");
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error loading Reports page: {ErrorLog.Write(ex)}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        /// <summary>
+        /// Navigates to the Activity Log (admin-only)
+        /// </summary>
+        private void ActivityLog_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                ContentFrame.Navigate(new ActivityLogPage(_currentUser));
+                PageTitleText.Text = "Activity Log";
+                SetActiveButton("ActivityLog");
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error loading Activity Log page: {ErrorLog.Write(ex)}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
         #endregion
 
         #region Public Navigation Methods for Quick Links
@@ -862,6 +997,12 @@ namespace NZFTC_EmployeeSystem.Views
             ManageEmployees_Click(this, new RoutedEventArgs());
         }
 
+
+        public void NavigateToNews()
+        {
+            News_Click(this, new RoutedEventArgs());
+        }
+
         #endregion
 
 
@@ -869,6 +1010,8 @@ namespace NZFTC_EmployeeSystem.Views
 
         private void Logout_Click(object sender, RoutedEventArgs e)
         {
+            Session.Current = null;
+
             var loginWindow = new LoginWindow();
             loginWindow.Show();
             this.Close();

@@ -267,35 +267,45 @@
             <!-- Company News Section -->
             <Border Style="{StaticResource CardPanel}">
                 <StackPanel>
-                    <TextBlock Text="Company News"
-                               Style="{StaticResource SectionTitle}"
-                               Margin="0,0,0,16"/>
+                    <Grid Margin="0,0,0,16">
+                        <TextBlock Text="Company News"
+                                   Style="{StaticResource SectionTitle}"
+                                   Margin="0"/>
+                        <Button Content="All news"
+                                Style="{StaticResource LinkButton}"
+                                FontSize="14"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Center"
+                                Click="AllNews_Click"/>
+                    </Grid>
 
-                    <UniformGrid Columns="3">
-                        <!-- News Item 1 -->
-                        <StackPanel Margin="0,0,28,0">
-                            <TextBlock Text="New Safety Training Program Launched"
-                                       Style="{StaticResource NewsTitle}"/>
-                            <TextBlock Text="All employees required to complete updated workplace safety training by end of quarter"
-                                       Style="{StaticResource Note}"/>
-                        </StackPanel>
-
-                        <!-- News Item 2 -->
-                        <StackPanel Margin="0,0,28,0">
-                            <TextBlock Text="Office Expansion Completed"
-                                       Style="{StaticResource NewsTitle}"/>
-                            <TextBlock Text="New wing of Auckland office now open with modern collaboration spaces"
-                                       Style="{StaticResource Note}"/>
-                        </StackPanel>
-
-                        <!-- News Item 3 -->
-                        <StackPanel>
-                            <TextBlock Text="Christmas Party Details Released"
-                                       Style="{StaticResource NewsTitle}"/>
-                            <TextBlock Text="Annual celebration to be held December 15th at Christchurch Convention Centre"
-                                       Style="{StaticResource Note}"/>
-                        </StackPanel>
-                    </UniformGrid>
+                    <!-- The three newest posts from the News page -->
+                    <ItemsControl x:Name="NewsList" Focusable="False">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="3"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="0,0,28,0">
+                                    <TextBlock Text="{Binding Title}"
+                                               Style="{StaticResource NewsTitle}"/>
+                                    <TextBlock Text="{Binding Body}"
+                                               Style="{StaticResource Note}"
+                                               MaxHeight="54"
+                                               TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Text="{Binding PostedDate, StringFormat=d MMMM yyyy}"
+                                               Style="{StaticResource Note}"
+                                               Margin="0,8,0,0"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock x:Name="NoNewsText"
+                               Text="No news has been posted yet."
+                               Style="{StaticResource Note}"
+                               Visibility="Collapsed"/>
                 </StackPanel>
             </Border>
         </StackPanel>

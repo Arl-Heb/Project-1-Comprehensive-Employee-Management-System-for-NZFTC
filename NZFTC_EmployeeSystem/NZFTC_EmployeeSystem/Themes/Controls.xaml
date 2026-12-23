@@ -570,6 +570,18 @@
         <Setter Property="HorizontalContentAlignment" Value="Right"/>
     </Style>
 
+    <!-- Long text in a table ends in ... and shows the rest when pointed at -->
+    <Style x:Key="LongCellText" TargetType="TextBlock">
+        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="ToolTip" Value="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+        <Style.Triggers>
+            <Trigger Property="Text" Value="">
+                <Setter Property="ToolTip" Value="{x:Null}"/>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
     <Style x:Key="AmountText" TargetType="TextBlock">
         <Setter Property="HorizontalAlignment" Value="Right"/>
     </Style>
@@ -661,6 +673,7 @@
         </Style.Triggers>
     </Style>
 
+    <!-- The colour goes by Tag, which holds the same word as the text inside -->
     <Style x:Key="StatusPillBorder" TargetType="Border">
         <Setter Property="CornerRadius" Value="11"/>
         <Setter Property="Padding" Value="10,2,10,3"/>
@@ -668,20 +681,20 @@
         <Setter Property="VerticalAlignment" Value="Center"/>
         <Setter Property="Background" Value="{StaticResource QuietWash}"/>
         <Style.Triggers>
-            <DataTrigger Binding="{Binding Child.Text, RelativeSource={RelativeSource Self}}" Value="Approved"><Setter Property="Background" Value="{StaticResource GoodWash}"/></DataTrigger>
-            <DataTrigger Binding="{Binding Child.Text, RelativeSource={RelativeSource Self}}" Value="Completed"><Setter Property="Background" Value="{StaticResource GoodWash}"/></DataTrigger>
-            <DataTrigger Binding="{Binding Child.Text, RelativeSource={RelativeSource Self}}" Value="Active"><Setter Property="Background" Value="{StaticResource GoodWash}"/></DataTrigger>
-            <DataTrigger Binding="{Binding Child.Text, RelativeSource={RelativeSource Self}}" Value="Pending"><Setter Property="Background" Value="{StaticResource WaitingWash}"/></DataTrigger>
-            <DataTrigger Binding="{Binding Child.Text, RelativeSource={RelativeSource Self}}" Value="Open"><Setter Property="Background" Value="{StaticResource WaitingWash}"/></DataTrigger>
-            <DataTrigger Binding="{Binding Child.Text, RelativeSource={RelativeSource Self}}" Value="In Progress"><Setter Property="Background" Value="{StaticResource BlueWash}"/></DataTrigger>
-            <DataTrigger Binding="{Binding Child.Text, RelativeSource={RelativeSource Self}}" Value="Rejected"><Setter Property="Background" Value="{StaticResource BadWash}"/></DataTrigger>
+            <Trigger Property="Tag" Value="Approved"><Setter Property="Background" Value="{StaticResource GoodWash}"/></Trigger>
+            <Trigger Property="Tag" Value="Completed"><Setter Property="Background" Value="{StaticResource GoodWash}"/></Trigger>
+            <Trigger Property="Tag" Value="Active"><Setter Property="Background" Value="{StaticResource GoodWash}"/></Trigger>
+            <Trigger Property="Tag" Value="Pending"><Setter Property="Background" Value="{StaticResource WaitingWash}"/></Trigger>
+            <Trigger Property="Tag" Value="Open"><Setter Property="Background" Value="{StaticResource WaitingWash}"/></Trigger>
+            <Trigger Property="Tag" Value="In Progress"><Setter Property="Background" Value="{StaticResource BlueWash}"/></Trigger>
+            <Trigger Property="Tag" Value="Rejected"><Setter Property="Background" Value="{StaticResource BadWash}"/></Trigger>
         </Style.Triggers>
     </Style>
 
     <look:StatusTextConverter x:Key="StatusText"/>
 
     <DataTemplate x:Key="StatusCell">
-        <Border Style="{StaticResource StatusPillBorder}">
+        <Border Style="{StaticResource StatusPillBorder}" Tag="{Binding Status, Converter={StaticResource StatusText}}">
             <TextBlock Style="{StaticResource StatusPillText}" Text="{Binding Status, Converter={StaticResource StatusText}}"/>
         </Border>
     </DataTemplate>
@@ -718,6 +731,42 @@
             <TextBlock Text="{Binding FullName}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="10,0,0,0"/>
         </StackPanel>
     </DataTemplate>
+
+    <!-- A bar filled as far as its value goes, for charts -->
+    <Style x:Key="MeterBar" TargetType="ProgressBar">
+        <Setter Property="Height" Value="12"/>
+        <Setter Property="Foreground" Value="{StaticResource Blue}"/>
+        <Setter Property="Background" Value="{StaticResource QuietWash}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ProgressBar">
+                    <Grid>
+                        <Border x:Name="PART_Track" Background="{TemplateBinding Background}" CornerRadius="4"/>
+                        <Border x:Name="PART_Indicator" HorizontalAlignment="Left" Background="{TemplateBinding Foreground}" CornerRadius="4"/>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- A square button with only an icon in it -->
+    <Style x:Key="IconButton" TargetType="Button" BasedOn="{StaticResource SecondaryButton}">
+        <Setter Property="Width" Value="38"/>
+        <Setter Property="MinHeight" Value="38"/>
+        <Setter Property="Padding" Value="0"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Face" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="7">
+                        <md:PackIcon Width="22" Height="22" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                     Foreground="{TemplateBinding Foreground}"
+                                     Kind="{Binding Path=(look:Look.Icon), RelativeSource={RelativeSource TemplatedParent}, TargetNullValue=Circle}"/>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
 
     <!-- Scroll bars -->
     <Style TargetType="ScrollViewer">

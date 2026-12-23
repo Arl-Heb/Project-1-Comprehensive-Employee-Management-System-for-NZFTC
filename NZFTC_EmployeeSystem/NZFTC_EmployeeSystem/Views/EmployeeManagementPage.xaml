@@ -86,7 +86,7 @@
                                 <DataGridTemplateColumn Header="Active" SortMemberPath="IsActive" Width="110">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
-                                            <Border Style="{StaticResource StatusPillBorder}">
+                                            <Border Style="{StaticResource StatusPillBorder}" Tag="{Binding Text, ElementName=ActiveText}">
                                                 <TextBlock x:Name="ActiveText" Style="{StaticResource StatusPillText}" Text="Inactive"/>
                                             </Border>
                                             <DataTemplate.Triggers>

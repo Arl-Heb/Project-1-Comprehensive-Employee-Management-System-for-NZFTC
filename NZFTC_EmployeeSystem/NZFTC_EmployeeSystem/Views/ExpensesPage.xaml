@@ -1,0 +1,169 @@
+<Page x:Class="NZFTC_EmployeeSystem.Views.ExpensesPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+      xmlns:look="clr-namespace:NZFTC_EmployeeSystem.Themes"
+      xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"
+      mc:Ignorable="d"
+      Style="{StaticResource AppPage}"
+      Title="Expenses">
+
+    <Page.Resources>
+        <Style x:Key="TotalNumber" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="30"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+        </Style>
+
+        <DataTemplate x:Key="ReceiptCell">
+            <Button x:Name="View" Content="View" Style="{StaticResource RowButton}" Click="ViewReceipt_Click" HorizontalAlignment="Left"/>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding ReceiptFile}" Value="{x:Null}">
+                    <Setter TargetName="View" Property="Visibility" Value="Collapsed"/>
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+    </Page.Resources>
+
+    <DockPanel Margin="32,20,20,0">
+        <Grid DockPanel.Dock="Top" Margin="0,0,12,18">
+            <TextBlock x:Name="IntroText" Text="Get back money you spent on work."
+                       Style="{StaticResource PageIntro}" Margin="0,0,110,0"/>
+            <Button Content="Help" Style="{StaticResource HelpButton}" HorizontalAlignment="Right"
+                    Click="HelpButton_Click" ToolTip="Expenses Help"/>
+        </Grid>
+
+        <TabControl x:Name="ExpenseTabs" Margin="0,0,12,24">
+
+            <!-- Tab 1: New Claim -->
+            <TabItem Header="New Claim">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" MaxWidth="720"/>
+                            <ColumnDefinition Width="20"/>
+                            <ColumnDefinition Width="300"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Border Style="{StaticResource CardPanel}" VerticalAlignment="Top">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,18">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="1.4*"/>
+                                        <ColumnDefinition Width="16"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="16"/>
+                                        <ColumnDefinition Width="1.2*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Text="What was it for? *" Style="{StaticResource FieldLabel}"/>
+                                        <ComboBox x:Name="CategoryCombo" AutomationProperties.Name="What was it for?"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="Amount *" Style="{StaticResource FieldLabel}"/>
+                                        <TextBox x:Name="AmountTextBox" look:Look.Hint="$0.00" MaxLength="12" AutomationProperties.Name="Amount"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="4">
+                                        <TextBlock Text="Date you spent it *" Style="{StaticResource FieldLabel}"/>
+                                        <DatePicker x:Name="SpentOnPicker" AutomationProperties.Name="Date you spent it"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <TextBlock Text="What did you buy, and why? *" Style="{StaticResource FieldLabel}"/>
+                                <TextBox x:Name="DescriptionTextBox" Style="{StaticResource LongTextBox}" Height="110" MaxLength="500" Margin="0,0,0,18"
+                                         AutomationProperties.Name="What did you buy, and why?"/>
+
+                                <TextBlock Text="Receipt" Style="{StaticResource FieldLabel}" Margin="0,0,0,2"/>
+                                <TextBlock x:Name="ReceiptRuleText" Style="{StaticResource Note}" Margin="0,0,0,10"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,22">
+                                    <Button x:Name="AttachButton" Content="Attach receipt" look:Look.Icon="Paperclip"
+                                            Style="{StaticResource SecondaryButton}" Click="AttachReceipt_Click"/>
+                                    <TextBlock x:Name="ReceiptNameText" VerticalAlignment="Center" Margin="14,0,0,0" MaxWidth="330" TextTrimming="CharacterEllipsis"/>
+                                    <Button x:Name="RemoveReceiptButton" Content="Remove" Style="{StaticResource LinkButton}" Click="RemoveReceipt_Click"
+                                            VerticalAlignment="Center" Margin="14,0,0,0" Visibility="Collapsed"/>
+                                </StackPanel>
+
+                                <TextBlock x:Name="ProblemText" FontWeight="SemiBold" Foreground="{StaticResource Bad}" TextWrapping="Wrap"
+                                           Margin="0,0,0,16" Visibility="Collapsed" AutomationProperties.LiveSetting="Assertive"/>
+
+                                <Button Content="Send claim" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" Click="SendClaim_Click"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- How my claims are going -->
+                        <Border Grid.Column="2" Style="{StaticResource CardPanel}" VerticalAlignment="Top">
+                            <StackPanel>
+                                <TextBlock Text="My claims this year" Style="{StaticResource SectionTitle}" Margin="0,0,0,14"/>
+                                <TextBlock x:Name="WaitingTotalText" Text="$0.00" Style="{StaticResource TotalNumber}"/>
+                                <TextBlock Text="waiting for approval" Style="{StaticResource Note}" Margin="0,0,0,16"/>
+                                <TextBlock x:Name="ApprovedTotalText" Text="$0.00" Style="{StaticResource TotalNumber}"/>
+                                <TextBlock Text="approved" Style="{StaticResource Note}"/>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- Tab 2: My Claims -->
+            <TabItem x:Name="MyClaimsTab" Header="My Claims">
+                <DockPanel>
+                    <Button DockPanel.Dock="Bottom" Content="Cancel Claim" Click="CancelClaim_Click" HorizontalAlignment="Right" Margin="0,16,0,0"
+                            Style="{StaticResource DangerButton}" ToolTip="Take back a claim that is still pending"/>
+                    <Border Style="{StaticResource TableFrame}">
+                        <DataGrid x:Name="MyClaimsGrid">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Spent on" Binding="{Binding SpentOn, StringFormat=d MMM yyyy}" Width="125"/>
+                                <DataGridTextColumn Header="For" Binding="{Binding Category}" Width="160"/>
+                                <DataGridTextColumn Header="Amount" Binding="{Binding Amount, StringFormat=C}" Width="110"
+                                                    HeaderStyle="{StaticResource AmountHeader}" ElementStyle="{StaticResource AmountText}"/>
+                                <DataGridTemplateColumn Header="Status" SortMemberPath="Status" CellTemplate="{StaticResource StatusCell}" Width="125"/>
+                                <DataGridTemplateColumn Header="Receipt" CellTemplate="{StaticResource ReceiptCell}" Width="95"/>
+                                <DataGridTextColumn Header="Details" Binding="{Binding Description}" ElementStyle="{StaticResource LongCellText}" Width="*"/>
+                                <DataGridTextColumn Header="Note from admin" Binding="{Binding AdminNote}" ElementStyle="{StaticResource LongCellText}" Width="*"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Border>
+                </DockPanel>
+            </TabItem>
+
+            <!-- Tab 3: All Claims (Admin Only) -->
+            <TabItem x:Name="AllClaimsTab" Header="All Claims">
+                <DockPanel>
+                    <Border DockPanel.Dock="Bottom" Style="{StaticResource CardPanel}" Padding="20,16" Margin="0,16,0,0">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="16"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="10"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Note to the person (needed when you reject a claim)" Style="{StaticResource FieldLabel}"/>
+                                <TextBox x:Name="AdminNoteTextBox" MaxLength="300" AutomationProperties.Name="Note to the person"/>
+                            </StackPanel>
+                            <Button Grid.Column="2" Content="Reject" look:Look.Icon="Close" Style="{StaticResource DangerButton}"
+                                    VerticalAlignment="Bottom" Click="Reject_Click"/>
+                            <Button Grid.Column="4" Content="Approve" look:Look.Icon="Check" Style="{StaticResource PrimaryButton}"
+                                    VerticalAlignment="Bottom" Click="Approve_Click"/>
+                        </Grid>
+                    </Border>
+                    <Border Style="{StaticResource TableFrame}">
+                        <DataGrid x:Name="AllClaimsGrid">
+                            <DataGrid.Columns>
+                                <DataGridTemplateColumn Header="Employee" SortMemberPath="Employee.FullName" CellTemplate="{StaticResource EmployeeCell}" Width="190"/>
+                                <DataGridTextColumn Header="Spent on" Binding="{Binding SpentOn, StringFormat=d MMM yyyy}" Width="125"/>
+                                <DataGridTextColumn Header="For" Binding="{Binding Category}" Width="160"/>
+                                <DataGridTextColumn Header="Amount" Binding="{Binding Amount, StringFormat=C}" Width="110"
+                                                    HeaderStyle="{StaticResource AmountHeader}" ElementStyle="{StaticResource AmountText}"/>
+                                <DataGridTemplateColumn Header="Status" SortMemberPath="Status" CellTemplate="{StaticResource StatusCell}" Width="125"/>
+                                <DataGridTemplateColumn Header="Receipt" CellTemplate="{StaticResource ReceiptCell}" Width="95"/>
+                                <DataGridTextColumn Header="Details" Binding="{Binding Description}" ElementStyle="{StaticResource LongCellText}" Width="*"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Border>
+                </DockPanel>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</Page>

@@ -135,12 +135,12 @@
                                   MouseDoubleClick="GrievancesGrid_MouseDoubleClick">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="60"/>
-                                <DataGridTextColumn Header="Title" Binding="{Binding Title}" Width="*"/>
+                                <DataGridTextColumn Header="Title" Binding="{Binding Title}" ElementStyle="{StaticResource LongCellText}" Width="*"/>
                                 <DataGridTextColumn Header="Type" Binding="{Binding GrievanceType}" Width="170"/>
                                 <DataGridTextColumn Header="Incident Date(s)" Binding="{Binding IncidentDates}" Width="150"/>
                                 <DataGridTemplateColumn Header="Status" SortMemberPath="Status" CellTemplate="{StaticResource StatusCell}" Width="130"/>
                                 <DataGridTextColumn Header="Submitted" Binding="{Binding RequestDate, StringFormat=d MMM yyyy}" SortMemberPath="RequestDate" Width="125"/>
-                                <DataGridTextColumn Header="Response" Binding="{Binding AdminResponse}" Width="*"/>
+                                <DataGridTextColumn Header="Response" Binding="{Binding AdminResponse}" ElementStyle="{StaticResource LongCellText}" Width="*"/>
                             </DataGrid.Columns>
                         </DataGrid>
                     </Border>
@@ -197,11 +197,11 @@
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="60"/>
                                 <DataGridTemplateColumn Header="Employee" SortMemberPath="Employee.FullName" CellTemplate="{StaticResource EmployeeCell}" Width="185"/>
-                                <DataGridTextColumn Header="Title" Binding="{Binding Title}" Width="*"/>
+                                <DataGridTextColumn Header="Title" Binding="{Binding Title}" ElementStyle="{StaticResource LongCellText}" Width="*"/>
                                 <DataGridTextColumn Header="Type" Binding="{Binding GrievanceType}" Width="165"/>
                                 <DataGridTemplateColumn Header="Status" SortMemberPath="Status" CellTemplate="{StaticResource StatusCell}" Width="125"/>
                                 <DataGridTextColumn Header="Submitted" Binding="{Binding RequestDate, StringFormat=d MMM yyyy}" SortMemberPath="RequestDate" Width="120"/>
-                                <DataGridTextColumn Header="Response" Binding="{Binding AdminResponse}" Width="*"/>
+                                <DataGridTextColumn Header="Response" Binding="{Binding AdminResponse}" ElementStyle="{StaticResource LongCellText}" Width="*"/>
                             </DataGrid.Columns>
                         </DataGrid>
                     </Border>

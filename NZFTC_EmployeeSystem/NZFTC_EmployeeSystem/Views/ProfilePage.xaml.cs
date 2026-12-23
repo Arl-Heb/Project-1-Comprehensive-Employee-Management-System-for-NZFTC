@@ -17,10 +17,14 @@ namespace NZFTC_EmployeeSystem.Views
         private readonly User _currentUser;
         private const long MaxPictureBytes = 10 * 1024 * 1024;
 
+        // Shared, so opening the page again doesn't give more guesses
+        private static readonly LoginThrottle PasswordGuesses = new LoginThrottle();
+
         public ProfilePage(User currentUser)
         {
             InitializeComponent();
             _currentUser = currentUser;
+            PasswordRuleText.Text = $"Use at least {PasswordRules.ShortestLength} characters. A few words you'll remember works well.";
             LoadProfile();
         }
 
@@ -462,6 +466,61 @@ namespace NZFTC_EmployeeSystem.Views
             }
         }
 
+        private void ChangePassword_Click(object sender, RoutedEventArgs e)
+        {
+            string chosen = NewPasswordBox.Password;
+            if (PasswordRules.Problem(CurrentPasswordBox.Password, chosen, RepeatPasswordBox.Password, _currentUser.Username) is string problem)
+            {
+                ShowPasswordProblem(problem);
+                return;
+            }
+
+            if (PasswordGuesses.IsLocked(DateTime.Now))
+            {
+                ShowPasswordProblem($"Too many wrong attempts. Please wait {Math.Ceiling(PasswordGuesses.TimeLeft(DateTime.Now).TotalSeconds)} seconds and try again.");
+                return;
+            }
+
+            try
+            {
+                using (var db = new AppDbContext())
+                {
+                    var user = db.Users.Find(_currentUser.Id);
+                    if (user == null || !PasswordHasher.VerifyPassword(CurrentPasswordBox.Password, user.Password))
+                    {
+                        PasswordGuesses.RecordFailure(DateTime.Now);
+                        ShowPasswordProblem("That isn't the password you use now.");
+                        return;
+                    }
+
+                    user.Password = PasswordHasher.HashPassword(chosen);
+                    db.SaveChanges();
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    $"Error changing your password: {ErrorLog.Write(ex)}",
+                    "Error",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+                return;
+            }
+
+            PasswordGuesses.RecordSuccess();
+            CurrentPasswordBox.Clear();
+            NewPasswordBox.Clear();
+            RepeatPasswordBox.Clear();
+            MessageBox.Show(
+                "Your password has been changed. Use the new one next time you sign in.",
+                "Password Changed",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+        }
+
+        private static void ShowPasswordProblem(string problem) =>
+            MessageBox.Show(problem, "Password Not Changed", MessageBoxButton.OK, MessageBoxImage.Warning);
+
         private void HelpButton_Click(object sender, RoutedEventArgs e)
         {
             string helpMessage = "View Your Information:\n" +
@@ -476,7 +535,10 @@ namespace NZFTC_EmployeeSystem.Views
                 "Leave Balances:\n" +
                 "• Annual Leave: Vacation days remaining\n" +
                 "• Sick Leave: Days available for illness\n" +
-                "• Balances automatically update when leave is approved\n\n";
+                "• Balances automatically update when leave is approved\n\n" +
+                "Password:\n" +
+                "• Type the one you use now, then the new one twice\n" +
+                "• If you've forgotten it, an admin can set a new one for you\n\n";
 
             if (_currentUser.Role == "Admin")
             {

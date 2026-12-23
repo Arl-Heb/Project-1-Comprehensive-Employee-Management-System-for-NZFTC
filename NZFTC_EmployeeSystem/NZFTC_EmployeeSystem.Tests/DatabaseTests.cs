@@ -6,10 +6,12 @@ using Xunit;
 
 namespace NZFTC_EmployeeSystem.Tests;
 
-// Each test gets a database of its own that only lives in memory
+// Each test gets a database of its own that only lives in memory. Who is signed in is shared
+// by the whole app, so the classes that sign someone in take turns.
+[Collection("Signed in")]
 public class DatabaseTests : IDisposable
 {
-    private static readonly string[] AddedTables = ["NewsPosts", "ExpenseClaims", "ActivityLog", "Notices"];
+    private static readonly string[] AddedTables = ["NewsPosts", "ExpenseClaims", "ActivityLog", "Notices", "NoticeSettings"];
 
     private readonly SqliteConnection _connection = new("Data Source=:memory:");
     private readonly AppDbContext _db;

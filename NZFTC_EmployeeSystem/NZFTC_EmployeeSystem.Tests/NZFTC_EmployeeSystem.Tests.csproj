@@ -14,10 +14,18 @@
 		<Compile Include="..\NZFTC_EmployeeSystem\ErrorLog.cs" Link="ErrorLog.cs" />
 		<Compile Include="..\NZFTC_EmployeeSystem\WorkCalendar.cs" Link="WorkCalendar.cs" />
 		<Compile Include="..\NZFTC_EmployeeSystem\WeeklyPay.cs" Link="WeeklyPay.cs" />
-		<Compile Include="..\NZFTC_EmployeeSystem\Data\CompanyInfo.cs" Link="CompanyInfo.cs" />
+		<Compile Include="..\NZFTC_EmployeeSystem\CalendarMonth.cs" Link="CalendarMonth.cs" />
+		<Compile Include="..\NZFTC_EmployeeSystem\ExpenseRules.cs" Link="ExpenseRules.cs" />
+		<Compile Include="..\NZFTC_EmployeeSystem\ReportFigures.cs" Link="ReportFigures.cs" />
+		<Compile Include="..\NZFTC_EmployeeSystem\TimeAgo.cs" Link="TimeAgo.cs" />
+		<Compile Include="..\NZFTC_EmployeeSystem\PasswordHasher.cs" Link="PasswordHasher.cs" />
+		<Compile Include="..\NZFTC_EmployeeSystem\Data\*.cs" LinkBase="Data" />
+		<Compile Include="..\NZFTC_EmployeeSystem\Models\*.cs" LinkBase="Models" />
 	</ItemGroup>
 
 	<ItemGroup>
+		<PackageReference Include="BCrypt.Net-Next" Version="4.0.3" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="9.0.10" />
 		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
 		<PackageReference Include="xunit" Version="2.9.3" />
 		<PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />

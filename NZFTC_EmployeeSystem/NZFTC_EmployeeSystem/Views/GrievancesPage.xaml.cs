@@ -31,6 +31,19 @@ namespace NZFTC_EmployeeSystem.Views
             LoadGrievances();
         }
 
+        /// <summary>Goes straight to one grievance, for when a notification about it is clicked</summary>
+        public void OpenGrievance(int? id)
+        {
+            if (TableRows.Pick<Grievance>(MyGrievancesGrid, g => g.Id == id) || _currentUser.Role != "Admin")
+            {
+                MyGrievancesTab.IsSelected = true;
+                return;
+            }
+
+            TableRows.Pick<Grievance>(AllGrievancesGrid, g => g.Id == id);
+            AdminGrievancesTab.IsSelected = true;
+        }
+
         // Load grievances into the grids
         private void LoadGrievances()
         {

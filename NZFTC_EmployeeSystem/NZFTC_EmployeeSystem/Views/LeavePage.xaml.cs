@@ -40,6 +40,20 @@ namespace NZFTC_EmployeeSystem.Views
             LoadLeaveData();
         }
 
+        /// <summary>Goes straight to one request, for when a notification about it is clicked</summary>
+        public void OpenRequest(int? id)
+        {
+            // Your own requests are on their own tab, even for admins
+            if (TableRows.Pick<LeaveRequest>(MyLeaveGrid, l => l.Id == id) || _currentUser.Role != "Admin")
+            {
+                MyLeaveTab.IsSelected = true;
+                return;
+            }
+
+            TableRows.Pick<LeaveRequest>(AllLeaveGrid, l => l.Id == id);
+            AdminLeaveTab.IsSelected = true;
+        }
+
         // Load leave requests from database
         private void LoadLeaveData()
         {

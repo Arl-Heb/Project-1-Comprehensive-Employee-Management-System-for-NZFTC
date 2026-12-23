@@ -76,6 +76,9 @@ namespace NZFTC_EmployeeSystem.Views
             }
         }
 
+        /// Goes straight to one training record, for when a notification about it is clicked
+        public void OpenTraining(int? id) => TableRows.Pick<Training>(TrainingGrid, t => t.Id == id);
+
         private void UpdateStatistics()
         {
             // Count total training records

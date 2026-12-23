@@ -21,10 +21,11 @@ namespace NZFTC_EmployeeSystem.Views
 
         private List<Person> _people = new List<Person>();
 
-        public PeoplePage()
+        public PeoplePage(string searchFor = "")
         {
             InitializeComponent();
             LoadPeople();
+            SearchTextBox.Text = searchFor;
         }
 
         private void LoadPeople()

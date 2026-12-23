@@ -1,0 +1,73 @@
+<UserControl x:Class="NZFTC_EmployeeSystem.Views.QuickSearch"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:look="clr-namespace:NZFTC_EmployeeSystem.Themes"
+             xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"
+             Visibility="Collapsed"
+             PreviewKeyDown="Search_PreviewKeyDown"
+             KeyboardNavigation.TabNavigation="Cycle"
+             AutomationProperties.Name="Quick search">
+
+    <Grid>
+        <Border Background="{StaticResource Navy}" Opacity="0.35" MouseLeftButtonDown="Shade_MouseLeftButtonDown"/>
+
+        <Border Style="{StaticResource CardPanel}" Width="600" MaxHeight="560" Padding="0" VerticalAlignment="Top" Margin="0,90,0,40">
+            <DockPanel>
+                <TextBox x:Name="SearchBox" DockPanel.Dock="Top" look:Look.Icon="Magnify" look:Look.Hint="Search for a page, a person or news"
+                         AutomationProperties.Name="Search for a page, a person or news"
+                         FontSize="16" MinHeight="46" Margin="14,14,14,12" TextChanged="SearchBox_TextChanged"/>
+
+                <Border DockPanel.Dock="Bottom" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="20,10">
+                    <TextBlock Text="Up and down to choose, Enter to open, Esc to close" Style="{StaticResource Note}"/>
+                </Border>
+
+                <Grid>
+                    <ListBox x:Name="ResultList" Focusable="False" Background="Transparent" BorderThickness="0" Padding="8,0,8,8"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Results">
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="Focusable" Value="False"/>
+                                <Setter Property="Cursor" Value="Hand"/>
+                                <Setter Property="AutomationProperties.Name" Value="{Binding Title}"/>
+                                <EventSetter Event="PreviewMouseLeftButtonUp" Handler="Result_Click"/>
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="ListBoxItem">
+                                            <Border x:Name="Row" Background="Transparent" CornerRadius="8" Padding="12,9">
+                                                <DockPanel>
+                                                    <Border Width="34" Height="34" CornerRadius="17" Background="{StaticResource BlueWash}" Margin="0,0,14,0">
+                                                        <md:PackIcon Kind="{Binding Icon}" Width="18" Height="18" Foreground="{StaticResource BlueDark}"
+                                                                     HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                    </Border>
+                                                    <TextBlock DockPanel.Dock="Right" Text="{Binding Kind}" Style="{StaticResource Note}"
+                                                               VerticalAlignment="Center" Margin="14,0,0,0"/>
+                                                    <StackPanel VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding Title}" FontSize="14.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                                        <TextBlock x:Name="Detail" Text="{Binding Detail}" Style="{StaticResource Note}"
+                                                                   TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+                                                    </StackPanel>
+                                                </DockPanel>
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <DataTrigger Binding="{Binding Detail}" Value="">
+                                                    <Setter TargetName="Detail" Property="Visibility" Value="Collapsed"/>
+                                                </DataTrigger>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="Row" Property="Background" Value="{StaticResource RowHover}"/>
+                                                </Trigger>
+                                                <Trigger Property="IsSelected" Value="True">
+                                                    <Setter TargetName="Row" Property="Background" Value="{StaticResource BlueWash}"/>
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                    </ListBox>
+                    <TextBlock x:Name="NothingText" Style="{StaticResource PageIntro}" TextAlignment="Center" Margin="30,26,30,34"/>
+                </Grid>
+            </DockPanel>
+        </Border>
+    </Grid>
+</UserControl>

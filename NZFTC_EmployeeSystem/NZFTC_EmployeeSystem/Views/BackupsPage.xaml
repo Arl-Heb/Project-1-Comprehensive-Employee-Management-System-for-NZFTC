@@ -1,0 +1,42 @@
+<Page x:Class="NZFTC_EmployeeSystem.Views.BackupsPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+      xmlns:look="clr-namespace:NZFTC_EmployeeSystem.Themes"
+      xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"
+      mc:Ignorable="d"
+      Style="{StaticResource AppPage}"
+      Title="Backups">
+
+    <DockPanel Margin="32,20,20,0">
+        <Grid DockPanel.Dock="Top" Margin="0,0,12,18">
+            <TextBlock Text="A copy of everything is made each day the app is used. If something goes badly wrong, you can go back to one."
+                       Style="{StaticResource PageIntro}" Margin="0,0,110,0"/>
+            <Button Content="Help" Style="{StaticResource HelpButton}" HorizontalAlignment="Right"
+                    Click="HelpButton_Click" ToolTip="Backups Help"/>
+        </Grid>
+
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,12,16" LastChildFill="False">
+            <TextBlock x:Name="LastText" Style="{StaticResource PageIntro}"/>
+            <Button DockPanel.Dock="Right" Content="Back up now" look:Look.Icon="DatabasePlusOutline" Style="{StaticResource PrimaryButton}"
+                    Click="BackUp_Click"/>
+        </DockPanel>
+
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,12,24">
+            <Button Content="Save a copy" look:Look.Icon="TrayArrowDown" Style="{StaticResource SecondaryButton}" Margin="0,0,10,0"
+                    Click="SaveCopy_Click" ToolTip="Put the selected backup somewhere else, like a USB stick"/>
+            <Button Content="Go back to this one" look:Look.Icon="BackupRestore" Style="{StaticResource DangerButton}" Click="GoBack_Click"/>
+        </StackPanel>
+
+        <Border Style="{StaticResource TableFrame}" Margin="0,0,12,16">
+            <DataGrid x:Name="BackupGrid">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Made" Binding="{Binding When}" SortMemberPath="Backup.Made" FontWeight="SemiBold" Width="300"/>
+                    <DataGridTextColumn Header="Kind" Binding="{Binding Backup.Kind}" Width="200"/>
+                    <DataGridTextColumn Header="Size" Binding="{Binding Backup.Size}" SortMemberPath="Backup.Bytes" Width="*"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+    </DockPanel>
+</Page>

@@ -449,14 +449,14 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="CheckBox">
-                    <StackPanel Orientation="Horizontal" Background="Transparent">
-                        <Border x:Name="Box" Width="20" Height="20" CornerRadius="5" VerticalAlignment="Center"
+                    <DockPanel Background="Transparent">
+                        <Border x:Name="Box" Width="20" Height="20" CornerRadius="5" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
                                 Background="White" BorderBrush="{StaticResource FieldLine}" BorderThickness="1.5">
                             <md:PackIcon x:Name="Tick" Kind="CheckBold" Width="13" Height="13" Foreground="White"
                                          HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Hidden"/>
                         </Border>
                         <ContentPresenter x:Name="Label" Margin="9,0,0,0" VerticalAlignment="Center" RecognizesAccessKey="True"/>
-                    </StackPanel>
+                    </DockPanel>
                     <ControlTemplate.Triggers>
                         <Trigger Property="HasContent" Value="False">
                             <Setter TargetName="Label" Property="Visibility" Value="Collapsed"/>

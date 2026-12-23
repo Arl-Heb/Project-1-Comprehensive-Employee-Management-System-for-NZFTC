@@ -25,6 +25,9 @@ namespace NZFTC_EmployeeSystem.Views
                 AdminGrievancesTab.Visibility = Visibility.Collapsed;
             }
 
+            // An incident can't have happened in the future
+            IncidentDateCalendar.DisplayDateEnd = DateTime.Today;
+
             LoadGrievances();
         }
 
@@ -219,6 +222,12 @@ namespace NZFTC_EmployeeSystem.Views
                 using (var db = new AppDbContext())
                 {
                     var grievance = db.Grievances.Find(selected.Id);
+                    if (grievance?.Status == "Closed")
+                    {
+                        ShowAlreadyClosed();
+                        return;
+                    }
+
                     if (grievance != null)
                     {
                         grievance.AdminResponse = AdminResponseTextBox.Text.Trim();
@@ -229,7 +238,7 @@ namespace NZFTC_EmployeeSystem.Views
                 }
 
                 MessageBox.Show(
-                    "Response saved successfully. The employee will be notified.",
+                    "Response saved successfully. The employee will see it under My Grievances.",
                     "Response Saved",
                     MessageBoxButton.OK,
                     MessageBoxImage.Information);
@@ -259,6 +268,12 @@ namespace NZFTC_EmployeeSystem.Views
                     "No Selection",
                     MessageBoxButton.OK,
                     MessageBoxImage.Warning);
+                return;
+            }
+
+            if (selected.Status == "Closed")
+            {
+                ShowAlreadyClosed();
                 return;
             }
 
@@ -302,6 +317,15 @@ namespace NZFTC_EmployeeSystem.Views
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
             }
+        }
+
+        private void ShowAlreadyClosed()
+        {
+            MessageBox.Show(
+                "This grievance is already closed. If the problem has come back, ask the employee to submit a new one.",
+                "Already Closed",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
         }
 
         // Export employee's own grievances to CSV
@@ -410,7 +434,7 @@ namespace NZFTC_EmployeeSystem.Views
                         csv.AppendLine(line);
                     }
 
-                    File.WriteAllText(saveDialog.FileName, csv.ToString());
+                    File.WriteAllText(saveDialog.FileName, csv.ToString(), Encoding.UTF8);
 
                     MessageBox.Show(
                         $"Successfully exported {grievances.Count} grievance(s) to:\n{saveDialog.FileName}",
@@ -432,7 +456,7 @@ namespace NZFTC_EmployeeSystem.Views
         // Show information dialog about grievances in NZ context
         private void InfoButton_Click(object sender, RoutedEventArgs e)
         {
-            var infoMessage = "What is a Grievance in New Zealand?\n\n" +
+            var infoMessage = "What is a grievance in New Zealand?\n" +
                 "A grievance is a formal concern or complaint raised by an employee about their employment. " +
                 "Under New Zealand employment law, employers must:\n\n" +
                 "Key Points:\n" +
@@ -478,41 +502,30 @@ namespace NZFTC_EmployeeSystem.Views
             GrievanceTabControl.SelectedItem = MyGrievancesTab;
         }
 
-        // Upload Notes button clicked - placeholder for file upload (removed from UI but keeping for backwards compatibility)
-        private void UploadNotes_Click(object sender, RoutedEventArgs e)
+        // Double-click on either grievances grid to view full details
+        private void GrievancesGrid_MouseDoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
         {
-            MessageBox.Show(
-                "File upload feature coming soon!",
-                "Upload Notes",
-                MessageBoxButton.OK,
-                MessageBoxImage.Information);
-        }
-
-        // Double-click on Admin grievances grid to view full details
-        private void AllGrievancesGrid_MouseDoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
-        {
-            if (AllGrievancesGrid.SelectedItem is Grievance selectedGrievance)
+            if ((sender as DataGrid)?.SelectedItem is Grievance selectedGrievance)
             {
                 // Build detailed message
                 var details = new StringBuilder();
                 details.AppendLine("Grievance ID: " + selectedGrievance.Id);
-                details.AppendLine("Employee: " + (selectedGrievance.Employee?.FullName ?? "Unknown"));
+                if (selectedGrievance.Employee != null)
+                    details.AppendLine("Employee: " + selectedGrievance.Employee.FullName);
                 details.AppendLine("Type: " + selectedGrievance.GrievanceType);
                 details.AppendLine("Title: " + selectedGrievance.Title);
                 details.AppendLine("Incident Date(s): " + selectedGrievance.IncidentDates);
                 details.AppendLine("Submitted: " + selectedGrievance.RequestDate.ToString("dd/MM/yyyy"));
-                details.AppendLine("Status: " + selectedGrievance.Status);
+                details.AppendLine("Status: " + (selectedGrievance.Status == "InProgress" ? "In Progress" : selectedGrievance.Status));
                 details.AppendLine();
                 details.AppendLine("DESCRIPTION:");
-                details.AppendLine(new string('-', 50));
                 details.AppendLine(selectedGrievance.Description ?? "No description provided.");
 
                 if (!string.IsNullOrWhiteSpace(selectedGrievance.AdminResponse))
                 {
                     details.AppendLine();
                     details.AppendLine("ADMIN RESPONSE:");
-                    details.AppendLine(new string('-', 50));
-                    details.AppendLine(selectedGrievance.AdminResponse);
+                        details.AppendLine(selectedGrievance.AdminResponse);
                 }
 
                 // Show in message box

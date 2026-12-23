@@ -1,5 +1,6 @@
 ﻿using NZFTC_EmployeeSystem.Data;
 using NZFTC_EmployeeSystem.Models;
+using NZFTC_EmployeeSystem.Themes;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Win32;
 using System;
@@ -14,16 +15,12 @@ namespace NZFTC_EmployeeSystem.Views
     public partial class ProfilePage : Page
     {
         private readonly User _currentUser;
+        private const long MaxPictureBytes = 10 * 1024 * 1024;
 
         public ProfilePage(User currentUser)
         {
             InitializeComponent();
             _currentUser = currentUser;
-            LoadProfile();
-        }
-
-        private void Page_Loaded(object sender, RoutedEventArgs e)
-        {
             LoadProfile();
         }
 
@@ -42,11 +39,14 @@ namespace NZFTC_EmployeeSystem.Views
                     {
                         // Display employee information
                         FullNameText.Text = employee.FullName;
+                        InitialsText.Text = InitialsConverter.From(employee.FullName);
+                        JobLineText.Text = string.Join(", ", new[] { employee.JobTitle, employee.Department?.Name }
+                            .Where(part => !string.IsNullOrWhiteSpace(part)));
                         EmailText.Text = employee.Email;
                         PhoneText.Text = employee.PhoneNumber;
                         JobTitleText.Text = employee.JobTitle;
                         DepartmentText.Text = employee.Department?.Name ?? string.Empty;
-                        HireDateText.Text = employee.HireDate.ToString("dd/MM/yyyy");
+                        HireDateText.Text = employee.HireDate.ToString("d MMMM yyyy");
                         SalaryText.Text = employee.Salary.ToString("C");
                         AnnualLeaveText.Text = employee.AnnualLeaveBalance.ToString();
                         SickLeaveText.Text = employee.SickLeaveBalance.ToString();
@@ -93,7 +93,7 @@ namespace NZFTC_EmployeeSystem.Views
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine($"Error loading picture: {ex.Message}");
-                // On any error, show default red avatar
+                // On any error, show the initials
                 ProfilePictureImage.Source = null;
                 ProfilePictureImage.Visibility = Visibility.Collapsed;
                 DefaultAvatar.Visibility = Visibility.Visible;
@@ -139,7 +139,7 @@ namespace NZFTC_EmployeeSystem.Views
                 System.Diagnostics.Debug.WriteLine($"ERROR loading avatar: {ex.Message}");
                 System.Diagnostics.Debug.WriteLine($"Stack trace: {ex.StackTrace}");
 
-                // Show default red avatar on error
+                // Show the initials on error
                 ProfilePictureImage.Source = null;
                 ProfilePictureImage.Visibility = Visibility.Collapsed;
                 DefaultAvatar.Visibility = Visibility.Visible;
@@ -233,6 +233,53 @@ namespace NZFTC_EmployeeSystem.Views
             return picturesFolder;
         }
 
+        // Clears out this employee's earlier uploads. Runs last, once the new picture
+        // is saved, so a failed upload never costs someone the picture they had.
+        private void DeleteOldPictures(string? keepFileName)
+        {
+            try
+            {
+                string picturesFolder = EnsureProfilePicturesFolder();
+                foreach (string oldFile in Directory.GetFiles(picturesFolder, $"employee_{_currentUser.EmployeeId}_*"))
+                {
+                    if (Path.GetFileName(oldFile) == keepFileName) continue;
+
+                    try
+                    {
+                        File.Delete(oldFile);
+                        System.Diagnostics.Debug.WriteLine($"Deleted old custom picture: {oldFile}");
+                    }
+                    catch (Exception deleteEx)
+                    {
+                        System.Diagnostics.Debug.WriteLine($"Could not delete old picture: {deleteEx.Message}");
+                    }
+                }
+            }
+            catch (Exception cleanupEx)
+            {
+                System.Diagnostics.Debug.WriteLine($"Cleanup error: {cleanupEx.Message}");
+                // Continue even if cleanup fails
+            }
+        }
+
+        // The file name can say .png and still be anything, so try to open it as a picture
+        private static bool IsPicture(string filePath)
+        {
+            try
+            {
+                using (var stream = File.OpenRead(filePath))
+                {
+                    var decoder = BitmapDecoder.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
+                    return decoder.Frames.Count > 0 && decoder.Frames[0].PixelWidth > 0;
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Not a picture: {ex.Message}");
+                return false;
+            }
+        }
+
         private void SelectAvatar_Click(object sender, RoutedEventArgs e)
         {
             try
@@ -240,38 +287,6 @@ namespace NZFTC_EmployeeSystem.Views
                 if (sender is Button button && button.Tag is string avatarFileName)
                 {
                     System.Diagnostics.Debug.WriteLine($"Avatar clicked: {avatarFileName}");
-
-                    // Clear current image (but don't show red dot yet)
-                    ProfilePictureImage.Source = null;
-
-                    // Delete any old custom pictures for this employee when switching to avatar
-                    try
-                    {
-                        string picturesFolder = EnsureProfilePicturesFolder();
-                        string[] patterns = { "*.jpg", "*.jpeg", "*.png", "*.bmp" };
-                        foreach (string pattern in patterns)
-                        {
-                            string searchPattern = $"employee_{_currentUser.EmployeeId}_*";
-                            string[] oldFiles = Directory.GetFiles(picturesFolder, searchPattern + pattern.Substring(1));
-                            foreach (string oldFile in oldFiles)
-                            {
-                                try
-                                {
-                                    File.Delete(oldFile);
-                                    System.Diagnostics.Debug.WriteLine($"Deleted old custom picture: {oldFile}");
-                                }
-                                catch (Exception deleteEx)
-                                {
-                                    System.Diagnostics.Debug.WriteLine($"Could not delete old picture: {deleteEx.Message}");
-                                }
-                            }
-                        }
-                    }
-                    catch (Exception cleanupEx)
-                    {
-                        System.Diagnostics.Debug.WriteLine($"Cleanup error: {cleanupEx.Message}");
-                        // Continue even if cleanup fails
-                    }
 
                     using (var db = new AppDbContext())
                     {
@@ -286,6 +301,9 @@ namespace NZFTC_EmployeeSystem.Views
                             db.SaveChanges();
 
                             System.Diagnostics.Debug.WriteLine($"Database saved, now loading picture");
+
+                            // Delete any old custom pictures for this employee when switching to avatar
+                            DeleteOldPictures(null);
 
                             // Reload the profile picture BEFORE showing message
                             LoadProfilePicture(newPath);
@@ -352,16 +370,25 @@ namespace NZFTC_EmployeeSystem.Views
                         return;
                     }
 
-                    // Clear current image FIRST
-                    ProfilePictureImage.Source = null;
-                    DefaultAvatar.Visibility = Visibility.Visible;
-                    ProfilePictureImage.Visibility = Visibility.Collapsed;
+                    if (new FileInfo(selectedFile).Length > MaxPictureBytes)
+                    {
+                        MessageBox.Show(
+                            "That picture is too big. Please choose one under 10 MB.",
+                            "Picture Too Big",
+                            MessageBoxButton.OK,
+                            MessageBoxImage.Warning);
+                        return;
+                    }
 
-                    // Force UI update
-                    this.UpdateLayout();
-                    System.Windows.Threading.Dispatcher.CurrentDispatcher.Invoke(
-                        System.Windows.Threading.DispatcherPriority.Background,
-                        new Action(() => { }));
+                    if (!IsPicture(selectedFile))
+                    {
+                        MessageBox.Show(
+                            "That file isn't a picture we can open. Please choose a JPG, PNG or BMP.",
+                            "Not a Picture",
+                            MessageBoxButton.OK,
+                            MessageBoxImage.Warning);
+                        return;
+                    }
 
                     // Create unique filename with timestamp - this forces a NEW file each time
                     string picturesFolder = EnsureProfilePicturesFolder();
@@ -369,32 +396,6 @@ namespace NZFTC_EmployeeSystem.Views
                     long timestamp = DateTime.Now.Ticks;
                     string newFileName = $"employee_{_currentUser.EmployeeId}_{timestamp}{extension}";
                     string destinationPath = Path.Combine(picturesFolder, newFileName);
-
-                    // Delete ALL old pictures for this employee (all extensions)
-                    try
-                    {
-                        string[] patterns = { "*.jpg", "*.jpeg", "*.png", "*.bmp" };
-                        foreach (string pattern in patterns)
-                        {
-                            string searchPattern = $"employee_{_currentUser.EmployeeId}_*";
-                            string[] oldFiles = Directory.GetFiles(picturesFolder, searchPattern + pattern.Substring(1));
-                            foreach (string oldFile in oldFiles)
-                            {
-                                try
-                                {
-                                    File.Delete(oldFile);
-                                }
-                                catch
-                                {
-                                    // Ignore if can't delete old file
-                                }
-                            }
-                        }
-                    }
-                    catch
-                    {
-                        // Continue even if cleanup fails
-                    }
 
                     // Copy new picture
                     System.Diagnostics.Debug.WriteLine($"Copying file from: {selectedFile}");
@@ -424,8 +425,8 @@ namespace NZFTC_EmployeeSystem.Views
                         }
                     }
 
-                    // Small delay to ensure file is fully written
-                    System.Threading.Thread.Sleep(300);
+                    // Delete ALL old pictures for this employee (all extensions)
+                    DeleteOldPictures(newFileName);
 
                     // Load the new profile picture
                     System.Diagnostics.Debug.WriteLine($"About to load profile picture: {newFileName}");
@@ -463,8 +464,7 @@ namespace NZFTC_EmployeeSystem.Views
 
         private void HelpButton_Click(object sender, RoutedEventArgs e)
         {
-            string helpMessage = "Profile Page Help\n\n" +
-                "View Your Information:\n" +
+            string helpMessage = "View Your Information:\n" +
                 "• Personal details including contact info and job title\n" +
                 "• Department and hire date information\n" +
                 "• Current salary and leave balances\n\n" +

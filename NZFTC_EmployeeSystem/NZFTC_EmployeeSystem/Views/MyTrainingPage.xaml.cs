@@ -22,7 +22,7 @@ namespace NZFTC_EmployeeSystem.Views
         private readonly User _currentUser;
 
         // Store all training records for the current employee
-        private System.Collections.Generic.List<Training> _allTrainings;
+        private System.Collections.Generic.List<Training> _allTrainings = new();
 
         /// Constructor - loads the page with the current user's training records
         /// </summary>
@@ -78,14 +78,6 @@ namespace NZFTC_EmployeeSystem.Views
 
         private void UpdateStatistics()
         {
-            if (_allTrainings == null)
-            {
-                TotalTrainingText.Text = "0";
-                CompletedTrainingText.Text = "0";
-                PendingTrainingText.Text = "0";
-                return;
-            }
-
             // Count total training records
             int total = _allTrainings.Count;
 
@@ -99,6 +91,13 @@ namespace NZFTC_EmployeeSystem.Views
             TotalTrainingText.Text = total.ToString();
             CompletedTrainingText.Text = completed.ToString();
             PendingTrainingText.Text = pending.ToString();
+
+            // The bar fills up as training gets signed off
+            CompletedColumn.Width = new GridLength(completed, GridUnitType.Star);
+            PendingColumn.Width = new GridLength(Math.Max(total - completed, total == 0 ? 1 : 0), GridUnitType.Star);
+            ProgressText.Text = total == 0 ? "No training has been given to you yet."
+                              : pending == 0 ? "All your training is signed off."
+                              : $"{completed} of {total} signed off so far.";
         }
 
         /// <summary>
@@ -181,7 +180,7 @@ namespace NZFTC_EmployeeSystem.Views
                 }
 
                 MessageBox.Show(
-                    "Training marked as complete! ✓\n\n" +
+                    "Training marked as complete!\n\n" +
                     "Status: In Progress (Pending supervisor review)\n\n" +
                     "Your supervisor or workplace trainer will verify and officially sign off this training.",
                     "Success",
@@ -250,8 +249,7 @@ namespace NZFTC_EmployeeSystem.Views
             if (selectedTraining == null) return;
 
             // Create a detailed message showing all training information
-            var detailsMessage = $"Training Details\n\n" +
-                               $"Training Type: {selectedTraining.TrainingType}\n" +
+            var detailsMessage = $"Training Type: {selectedTraining.TrainingType}\n" +
                                $"Status: {selectedTraining.Status}\n" +
                                $"Completed Date: {(selectedTraining.CompletedDate.HasValue ? selectedTraining.CompletedDate.Value.ToString("dd/MM/yyyy") : "Not completed yet")}\n" +
                                $"Signed Off By: {selectedTraining.SignedOffByUser?.Username ?? "Not signed off"}\n" +
@@ -275,7 +273,7 @@ namespace NZFTC_EmployeeSystem.Views
             try
             {
                 // Check if there are any training records to export
-                if (_allTrainings == null || _allTrainings.Count == 0)
+                if (_allTrainings.Count == 0)
                 {
                     MessageBox.Show(
                         "You don't have any training records to export.",
@@ -289,7 +287,7 @@ namespace NZFTC_EmployeeSystem.Views
                 // Create CSV content
                 var csv = new StringBuilder();
                 csv.AppendLine("My Training Records");
-                csv.AppendLine($"Employee: {_currentUser.Employee?.FullName ?? _currentUser.Username}");
+                csv.AppendLine($"\"Employee: {CsvText.Escape(_currentUser.Employee?.FullName ?? _currentUser.Username)}\"");
                 csv.AppendLine($"Generated: {DateTime.Now:dd/MM/yyyy HH:mm:ss}");
                 csv.AppendLine("");
                 csv.AppendLine("ID,Training Type,Status,Completed Date,Signed Off By,Notes");
@@ -309,6 +307,8 @@ namespace NZFTC_EmployeeSystem.Views
                 string downloadsPath = Path.Combine(
                     Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
                     "Downloads");
+
+                Directory.CreateDirectory(downloadsPath);
 
                 // Create filename with current date and time
                 string fileName = $"My_Training_Records_{DateTime.Now:yyyyMMdd_HHmmss}.csv";
@@ -341,9 +341,7 @@ namespace NZFTC_EmployeeSystem.Views
         /// </summary>
         private void HelpButton_Click(object sender, RoutedEventArgs e)
         {
-            string helpMessage = @"My Training Help - EMPLOYEE
-
-HOW TO USE THIS PAGE:
+            string helpMessage = @"HOW TO USE THIS PAGE:
 
 Mark Training Complete:
 • Click 'Mark Complete' next to any training you've finished
@@ -361,8 +359,6 @@ Understanding Status:
 • Not Started: Training assigned but not begun
 • In Progress: You marked it complete, awaiting sign-off
 • Completed: Officially signed off by supervisor
-
-═══════════════════════════════════════
 
 TRAINING WORKFLOW:
 
@@ -383,8 +379,6 @@ Step 4: Training Completed
 • Completion date and approver recorded
 • Becomes part of your official record
 
-═══════════════════════════════════════
-
 IMPORTANT NOTES:
 
 Self-Certification:
@@ -398,8 +392,6 @@ Final sign-off is done by supervisors/trainers to ensure quality and create offi
 
 Export Records:
 Click 'Export My Training' to save a CSV file of all your training for your personal records.
-
-═══════════════════════════════════════
 
 NEED HELP?
 

@@ -1,160 +1,149 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
 <Page x:Class="NZFTC_EmployeeSystem.Views.Contact_AboutUsPage"
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
-      xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
-      xmlns:local="clr-namespace:NZFTC_EmployeeSystem.Views"
-      mc:Ignorable="d" 
-      d:DesignHeight="450" d:DesignWidth="800"
-      Title="Contact_AboutUsPage">
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+      xmlns:look="clr-namespace:NZFTC_EmployeeSystem.Themes"
+      xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"
+      mc:Ignorable="d"
+      Style="{StaticResource AppPage}"
+      Title="Contact / About Us">
 
-    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
-        <Grid Background="White">
-
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="*"/>
-                <RowDefinition Height="*"/>
-                <RowDefinition Height="*"/>
-            </Grid.RowDefinitions>
-
-            <Border Grid.Row="0" Background="#34495E" Padding="20">
-                <Grid>
-                    <TextBlock Text="Contact / About Us " 
-                               FontSize="24" 
-                               FontWeight="Black" 
-                               Foreground="White"
-                               VerticalAlignment="Center"/>
-
-                    <!-- Help Button in Header -->
-                    <Button Content="i"
-                            HorizontalAlignment="Right"
-                            VerticalAlignment="Center"
-                            Width="35"
-                            Height="35"
-                            Click="HelpButton_Click"
-                            ToolTip="Contact/About Help">
-                        <Button.Style>
-                            <Style TargetType="Button">
-                                <Setter Property="Background" Value="#3498DB"/>
-                                <Setter Property="Foreground" Value="White"/>
-                                <Setter Property="FontSize" Value="16"/>
-                                <Setter Property="FontWeight" Value="Bold"/>
-                                <Setter Property="BorderThickness" Value="0"/>
-                                <Setter Property="Cursor" Value="Hand"/>
-                                <Setter Property="Template">
-                                    <Setter.Value>
-                                        <ControlTemplate TargetType="Button">
-                                            <Border Background="{TemplateBinding Background}" CornerRadius="17.5">
-                                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                            </Border>
-                                            <ControlTemplate.Triggers>
-                                                <Trigger Property="IsMouseOver" Value="True">
-                                                    <Setter Property="Background" Value="#2980B9"/>
-                                                </Trigger>
-                                            </ControlTemplate.Triggers>
-                                        </ControlTemplate>
-                                    </Setter.Value>
-                                </Setter>
-                            </Style>
-                        </Button.Style>
-                    </Button>
-                </Grid>
-            </Border>
-
-            <Grid Grid.Row="1" Margin="0,0,0,15">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="*"/>
-                    <RowDefinition Height="*"/>
-                    <RowDefinition Height="*"/>
-                </Grid.RowDefinitions>
-                <!-- Header (All users can View) -->
-                <TextBlock Grid.Row="1" Text="Support Announcements" 
-                   FontWeight="ExtraBlack" HorizontalAlignment="Center" 
-                   VerticalAlignment="Top"
-                   FontSize="30"/>
-                <!-- This block will be editable -->
-                <TextBlock x:Name="TitleText" Grid.Row="2" Text="SERVICE DOWNTIME ANNOUNCEMENT" 
-                   HorizontalAlignment="Center" VerticalAlignment="Center" 
-                    FontSize="20" Foreground="Red" FontWeight="Normal" Visibility="Visible" Tag="Active" />
-                <TextBox x:Name="TitleEdit" Visibility="Collapsed" Grid.Row="2" Text="Edit Title . . . " VerticalAlignment="Center" FontSize="20" Foreground="Red" FontWeight="Normal" HorizontalAlignment="Center" Tag="Active" />
-                <!-- This block will be editable -->
-                <TextBlock x:Name="ContextText" Grid.Row="3" Text="This is only just a course project" 
-                   HorizontalAlignment="Center" VerticalAlignment="Top" 
-                    FontSize="16" FontWeight="Normal" Visibility="Visible"/>
-                <TextBox x:Name="ContextEdit" Visibility="Collapsed" Grid.Row="3" Text="Edit Context. . . " VerticalAlignment="Top" FontSize="16" FontWeight="Normal" HorizontalAlignment="Center" Tag="Active"/>
-
-            </Grid>
-
-            <Grid Grid.Row="2" Margin="50,10,0,10">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="*"/>
-                    <RowDefinition Height="*"/>
-                    <RowDefinition Height="*"/>
-                </Grid.RowDefinitions>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
-
-                <TextBlock Grid.Row="1" FontSize="24" Text="Support Email : " FontStyle="Italic" FontWeight="Light"  VerticalAlignment="Bottom"/>
-                <TextBlock x:Name="SupportEmailDisplay" Visibility="Visible" Grid.Row="1" Grid.Column="2" Text="support@NZFTC.com" FontStyle="Italic" FontWeight="Light" VerticalAlignment="Bottom" FontSize="24"/>
-                <TextBox x:Name="SupportEmailEditBox" Grid.Row="1" Grid.Column="1" Text="Text" Visibility="Collapsed" HorizontalAlignment="Left" FontSize="24" Width="350" VerticalAlignment="Bottom" FontStyle="Italic" FontWeight="Light" Tag="Active"/>
-
-                <TextBlock Grid.Row="2" FontSize="24" Text="Admin Email : " FontStyle="Italic" FontWeight="Light"  VerticalAlignment="Center"/>
-                <TextBlock x:Name="AdminEmailDisplay" Visibility="Visible" Grid.Row="2" Grid.Column="2" Text="admin@NZFTC.com" FontStyle="Italic" FontWeight="Light" VerticalAlignment="Center" FontSize="24"/>
-                <TextBox x:Name="SupportAdminEditlBox" Grid.Row="2" Visibility="Collapsed" Grid.Column="1" Text="Text" HorizontalAlignment="Left" FontSize="24" Width="350" VerticalAlignment="Center" FontStyle="Italic" FontWeight="Light" Tag="Active"/>
-
-                <TextBlock Grid.Row="3" FontSize="24" Text="Support Number : " FontStyle="Italic" FontWeight="Light"  VerticalAlignment="Top" Width="Auto"/>
-                <TextBlock x:Name="SupportNumberDisplay" Visibility="Visible" Grid.Row="3" Grid.Column="2" Text="0800-123-666" FontStyle="Italic" FontWeight="Light" VerticalAlignment="Top" FontSize="24"/>
-                <TextBox x:Name="SupportNumberEditBox" Grid.Row="3" Visibility="Collapsed" Grid.Column="1" Text="Text" HorizontalAlignment="Left" FontSize="24" Width="350" VerticalAlignment="Top" FontStyle="Italic" FontWeight="Light" Tag="Active"/>
-            </Grid>
-
-            <Grid Grid.Row="3" Margin="50,0,0,0">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                </Grid.RowDefinitions>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
-
-                <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="Company Information" FontSize="24" FontWeight="Black" Height="Auto"/>
-
-                <TextBlock Grid.Row="2" Text="Company Name : " HorizontalAlignment="Right" FontSize="16" FontWeight="Bold"/>
-                <TextBlock x:Name="CompanyNameDisplay" Grid.Row="2" Grid.Column="1" Visibility="Visible"  Text="New Zealand Finance and Trade Company (NZFTC)" FontSize="16" HorizontalAlignment="Left" Tag="Active"/>
-                <TextBox x:Name="CompanyNameEdit" Grid.Row="2" Grid.Column="1" Visibility="Collapsed" Text="Change Company Name . . ." HorizontalAlignment="Left" FontSize="16" Width="350" Tag="Active" />
-
-                <TextBlock Grid.Row="3" Text="Address : " HorizontalAlignment="Right" FontSize="16"/>
-                <TextBlock x:Name="AddressDisplay" Grid.Row="3" Grid.Column="1" Visibility="Visible" Text="Level 4, 3 City Road Auckland 1010" FontSize="16" HorizontalAlignment="Left" Tag="Active"/>
-                <TextBox x:Name="AddressDisplayEdit" Grid.Row="3" Grid.Column="1" Visibility="Collapsed" Text="Change Address . . ." HorizontalAlignment="Left" FontSize="16" Width="350" Tag="Active" />
-
-                <TextBlock Grid.Row="4" Text="Business : " HorizontalAlignment="Right" FontSize="16"/>
-                <TextBlock x:Name="BusinessDisplay" Grid.Row="4" Grid.Column="1" Visibility="Visible" Text="Financial and Trade Services" FontSize="16" HorizontalAlignment="Left" Tag="Active"/>
-                <TextBox x:Name="BusinessEdit" Grid.Row="4" Grid.Column="1" Visibility="Collapsed" Text="Change Business. . . " HorizontalAlignment="Left" FontSize="16" Width="350" Tag="Active" />
-
-                <TextBlock Grid.Row="5" Text="Email : " HorizontalAlignment="Right" FontSize="16"/>
-                <TextBlock x:Name="EmailDisplay" Grid.Row="5" Grid.Column="1" Visibility="Visible" Text="NZFTC_Company@NZFTC.com" FontSize="16" HorizontalAlignment="Left" Tag="Active"/>
-                <TextBox x:Name="EmailEdit" Grid.Row="5" Grid.Column="1" Visibility="Collapsed" Text="Change Email . . ." HorizontalAlignment="Left" FontSize="16" Width="350" Tag="Active"/>
-
-                <TextBlock Grid.Row="6" Text="Contact Number : " HorizontalAlignment="Right" FontSize="16"/>
-                <TextBlock x:Name="ContactDisplay" Grid.Row="6" Grid.Column="1" Visibility="Visible" Text="0800-123-1234" FontSize="16" HorizontalAlignment="Left" Tag="Active"/>
-                <TextBox x:Name="ContactEdit"  Grid.Row="6" Grid.Column="1" Visibility="Collapsed" Text="Change Number . . ." HorizontalAlignment="Left" FontSize="16" Width="350" Tag="Active"/>
-
-            </Grid>
-
-            <Button x:Name="EditModeButton" Visibility="Visible" Grid.Row="3" Width="75" Height="25" VerticalAlignment="Bottom" HorizontalAlignment="Right" Margin="0,0,130,20" Content="Edit" BorderThickness="3" Click="EditMode" Tag="Active" Background="AliceBlue" BorderBrush="LightBlue"/>
-            <Button x:Name="SaveModeButton" Visibility="Collapsed" Grid.Row="3" Width="75" Height="25" VerticalAlignment="Bottom" HorizontalAlignment="Right" Margin="0,0,130,20" Content="Save" BorderThickness="3" Click="SaveMode" Tag="Active" Background="AliceBlue" BorderBrush="LightBlue"/>
-
+    <DockPanel Margin="32,20,20,0">
+        <!-- Header with Info Button -->
+        <Grid DockPanel.Dock="Top" Margin="0,0,12,18">
+            <TextBlock Text="How to reach support, and who we are."
+                       Style="{StaticResource PageIntro}"
+                       Margin="0,0,110,0"/>
+            <Button Content="Help"
+                    Style="{StaticResource HelpButton}"
+                    HorizontalAlignment="Right"
+                    Click="HelpButton_Click"
+                    ToolTip="Contact/About Help"/>
         </Grid>
-    </ScrollViewer >
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition MaxWidth="1160"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Margin="0,0,12,24">
+
+                    <!-- Support Announcements (All users can View) -->
+                    <Border Background="{StaticResource WaitingWash}" CornerRadius="10" Padding="22,18">
+                        <DockPanel>
+                            <md:PackIcon Kind="BullhornVariant" Width="30" Height="30" Foreground="{StaticResource Waiting}" Margin="0,2,18,0" VerticalAlignment="Top"/>
+                            <StackPanel>
+                                <!-- This block will be editable -->
+                                <TextBlock x:Name="TitleText" FontSize="18" FontWeight="Bold" TextWrapping="Wrap"/>
+                                <TextBox x:Name="TitleEdit" Visibility="Collapsed" MaxLength="120"/>
+                                <!-- This block will be editable -->
+                                <TextBlock x:Name="ContextText" FontSize="15" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                <TextBox x:Name="ContextEdit" Visibility="Collapsed" Style="{StaticResource LongTextBox}" Height="80" Margin="0,8,0,0" MaxLength="1000"/>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+
+                    <!-- Support contacts -->
+                    <Grid Margin="0,20,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition/>
+                            <ColumnDefinition Width="16"/>
+                            <ColumnDefinition/>
+                            <ColumnDefinition Width="16"/>
+                            <ColumnDefinition/>
+                        </Grid.ColumnDefinitions>
+
+                        <Border Grid.Column="0" Style="{StaticResource CardPanel}" Padding="22,20">
+                            <StackPanel>
+                                <md:PackIcon Kind="Lifebuoy" Width="26" Height="26" Foreground="{StaticResource Teal}"/>
+                                <TextBlock Text="Support Email" Style="{StaticResource Note}" Margin="0,10,0,2"/>
+                                <TextBlock x:Name="SupportEmailDisplay" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                <TextBox x:Name="SupportEmailEditBox" Visibility="Collapsed" Margin="0,4,0,0" MaxLength="120"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Grid.Column="2" Style="{StaticResource CardPanel}" Padding="22,20">
+                            <StackPanel>
+                                <md:PackIcon Kind="EmailOutline" Width="26" Height="26" Foreground="{StaticResource Teal}"/>
+                                <TextBlock Text="Admin Email" Style="{StaticResource Note}" Margin="0,10,0,2"/>
+                                <TextBlock x:Name="AdminEmailDisplay" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                <TextBox x:Name="SupportAdminEditlBox" Visibility="Collapsed" Margin="0,4,0,0" MaxLength="120"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Grid.Column="4" Style="{StaticResource CardPanel}" Padding="22,20">
+                            <StackPanel>
+                                <md:PackIcon Kind="PhoneOutline" Width="26" Height="26" Foreground="{StaticResource Teal}"/>
+                                <TextBlock Text="Support Number" Style="{StaticResource Note}" Margin="0,10,0,2"/>
+                                <TextBlock x:Name="SupportNumberDisplay" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                <TextBox x:Name="SupportNumberEditBox" Visibility="Collapsed" Margin="0,4,0,0" MaxLength="120"/>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <!-- Company Information -->
+                    <Border Style="{StaticResource CardPanel}" Padding="0" Margin="0,20,0,0">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="260"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Border Background="{StaticResource Navy}" CornerRadius="9,0,0,9">
+                                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                    <Image Source="{StaticResource Mark}" Width="120"/>
+                                    <TextBlock Text="NZFTC" Foreground="White" FontSize="28" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,12,0,0"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Grid Grid.Column="1" Margin="28,22">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="140"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <TextBlock Grid.ColumnSpan="2" Text="Company Information" Style="{StaticResource SectionTitle}" Margin="0,0,0,8"/>
+
+                                <TextBlock Grid.Row="1" Text="Company Name" Style="{StaticResource Note}" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="CompanyNameDisplay" Grid.Row="1" Grid.Column="1" TextWrapping="Wrap" Margin="0,7"/>
+                                <TextBox x:Name="CompanyNameEdit" Grid.Row="1" Grid.Column="1" Visibility="Collapsed" Margin="0,4" MaxLength="200"/>
+
+                                <TextBlock Grid.Row="2" Text="Address" Style="{StaticResource Note}" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="AddressDisplay" Grid.Row="2" Grid.Column="1" TextWrapping="Wrap" Margin="0,7"/>
+                                <TextBox x:Name="AddressDisplayEdit" Grid.Row="2" Grid.Column="1" Visibility="Collapsed" Margin="0,4" MaxLength="200"/>
+
+                                <TextBlock Grid.Row="3" Text="Business" Style="{StaticResource Note}" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="BusinessDisplay" Grid.Row="3" Grid.Column="1" TextWrapping="Wrap" Margin="0,7"/>
+                                <TextBox x:Name="BusinessEdit" Grid.Row="3" Grid.Column="1" Visibility="Collapsed" Margin="0,4" MaxLength="200"/>
+
+                                <TextBlock Grid.Row="4" Text="Email" Style="{StaticResource Note}" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="EmailDisplay" Grid.Row="4" Grid.Column="1" TextWrapping="Wrap" Margin="0,7"/>
+                                <TextBox x:Name="EmailEdit" Grid.Row="4" Grid.Column="1" Visibility="Collapsed" Margin="0,4" MaxLength="200"/>
+
+                                <TextBlock Grid.Row="5" Text="Contact Number" Style="{StaticResource Note}" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="ContactDisplay" Grid.Row="5" Grid.Column="1" TextWrapping="Wrap" Margin="0,7"/>
+                                <TextBox x:Name="ContactEdit" Grid.Row="5" Grid.Column="1" Visibility="Collapsed" Margin="0,4" MaxLength="200"/>
+                            </Grid>
+                        </Grid>
+                    </Border>
+
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+                        <Button x:Name="EditModeButton" Content="Edit" look:Look.Icon="PencilOutline" Style="{StaticResource SecondaryButton}" Click="EditMode"/>
+                        <Button x:Name="CancelModeButton" Visibility="Collapsed" Content="Cancel" Style="{StaticResource SecondaryButton}" Click="CancelMode" Margin="0,0,10,0"/>
+                        <Button x:Name="SaveModeButton" Visibility="Collapsed" Content="Save" Style="{StaticResource PrimaryButton}" Click="SaveMode"/>
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
+        </ScrollViewer>
+    </DockPanel>
 </Page>

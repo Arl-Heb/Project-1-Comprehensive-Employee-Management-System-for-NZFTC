@@ -79,130 +79,17 @@ namespace NZFTC_EmployeeSystem.Views
             Close();
         }
 
-        private void ForgotPassword_Click(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        // The app has no mail server, so it can't send a reset email.
+        // An admin sets a new password from Employee Management instead.
+        private void ForgotPassword_Click(object sender, RoutedEventArgs e)
         {
-            var emailWindow = new Window
-            {
-                Title = "Forgot Password",
-                Width = 450,
-                Height = 250,
-                WindowStartupLocation = WindowStartupLocation.CenterScreen,
-                ResizeMode = ResizeMode.NoResize,
-                Background = System.Windows.Media.Brushes.White
-            };
-
-            var mainStack = new System.Windows.Controls.StackPanel
-            {
-                Margin = new Thickness(30)
-            };
-
-            var instructionText = new System.Windows.Controls.TextBlock
-            {
-                Text = "Enter your email address to receive password reset instructions:",
-                FontSize = 14,
-                Foreground = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(44, 62, 80)),
-                TextWrapping = TextWrapping.Wrap,
-                Margin = new Thickness(0, 0, 0, 15)
-            };
-            mainStack.Children.Add(instructionText);
-
-            var emailBox = new System.Windows.Controls.TextBox
-            {
-                Height = 40,
-                Padding = new Thickness(10, 8, 10, 8),
-                FontSize = 14,
-                BorderBrush = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(189, 195, 199)),
-                BorderThickness = new Thickness(2),
-                Margin = new Thickness(0, 0, 0, 20)
-            };
-            mainStack.Children.Add(emailBox);
-
-            emailBox.KeyDown += (s, args) =>
-            {
-                if (args.Key == Key.Enter)
-                {
-                    SendPasswordReset(emailBox.Text, emailWindow);
-                }
-            };
-
-            var buttonPanel = new System.Windows.Controls.StackPanel
-            {
-                Orientation = System.Windows.Controls.Orientation.Horizontal,
-                HorizontalAlignment = HorizontalAlignment.Right
-            };
-
-            var cancelButton = new System.Windows.Controls.Button
-            {
-                Content = "Cancel",
-                Width = 100,
-                Height = 40,
-                Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(149, 165, 166)),
-                Foreground = System.Windows.Media.Brushes.White,
-                FontSize = 14,
-                FontWeight = FontWeights.SemiBold,
-                BorderThickness = new Thickness(0),
-                Cursor = System.Windows.Input.Cursors.Hand,
-                Margin = new Thickness(0, 0, 10, 0)
-            };
-            cancelButton.Click += (s, args) => emailWindow.Close();
-            buttonPanel.Children.Add(cancelButton);
-
-            var sendButton = new System.Windows.Controls.Button
-            {
-                Content = "Send",
-                Width = 100,
-                Height = 40,
-                Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(93, 173, 226)),
-                Foreground = System.Windows.Media.Brushes.White,
-                FontSize = 14,
-                FontWeight = FontWeights.Bold,
-                BorderThickness = new Thickness(0),
-                Cursor = System.Windows.Input.Cursors.Hand
-            };
-            sendButton.Click += (s, args) => SendPasswordReset(emailBox.Text, emailWindow);
-            buttonPanel.Children.Add(sendButton);
-
-            mainStack.Children.Add(buttonPanel);
-
-            emailWindow.Content = mainStack;
-            emailWindow.ShowDialog();
-        }
-
-        private void SendPasswordReset(string email, Window emailWindow)
-        {
-            email = email.Trim();
-            if (string.IsNullOrEmpty(email))
-            {
-                MessageBox.Show(
-                    "Please enter your email address.",
-                    "Email Required",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning
-                );
-                return;
-            }
-
-            if (!email.Contains("@") || !email.Contains("."))
-            {
-                MessageBox.Show(
-                    "Please enter a valid email address.",
-                    "Invalid Email",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning
-                );
-                return;
-            }
-
             MessageBox.Show(
-                $"A verification email has been sent to {email}.\n\n" +
-                "Please check your inbox and follow the instructions to reset your password.\n\n" +
-                "Note: This may take a few minutes to arrive.",
-                "Verification Email Sent",
+                "Ask an admin to set a new password for you.\n\n" +
+                "For admins: open Employee Management, choose the person, select Edit Employee and type the new password.",
+                "Forgot your password?",
                 MessageBoxButton.OK,
                 MessageBoxImage.Information
             );
-
-            emailWindow.Close();
         }
 
         private void SignIn_Click(object sender, RoutedEventArgs e)
@@ -256,6 +143,19 @@ namespace NZFTC_EmployeeSystem.Views
                         "Login Failed",
                         MessageBoxButton.OK,
                         MessageBoxImage.Error
+                    );
+                    return;
+                }
+
+                // Someone who has left keeps their records but can't sign in.
+                // Only say so once the password is right.
+                if (user.Employee != null && !user.Employee.IsActive)
+                {
+                    MessageBox.Show(
+                        "This account has been turned off. Please talk to an admin if that's a mistake.",
+                        "Account Not Active",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Warning
                     );
                     return;
                 }

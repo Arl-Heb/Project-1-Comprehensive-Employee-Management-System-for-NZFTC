@@ -8,6 +8,8 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
+using System.Windows.Navigation;
+using NZFTC_EmployeeSystem.Themes;
 
 namespace NZFTC_EmployeeSystem.Views
 {
@@ -31,6 +33,8 @@ namespace NZFTC_EmployeeSystem.Views
 
             // Set welcome message with user's full name or username so like welcome 'James Smith'
             WelcomeText.Text = $"Welcome, {_currentUser.Employee?.FullName ?? _currentUser.Username}";
+            RoleText.Text = _currentUser.Role;
+            UserInitials.Text = InitialsConverter.From(_currentUser.Employee?.FullName ?? _currentUser.Username);
 
             // Load user's profile picture if available
             LoadUserProfilePicture();
@@ -40,6 +44,15 @@ namespace NZFTC_EmployeeSystem.Views
 
             // Automatically load Dashboard page on startup
             ContentFrame.Navigate(new DashboardHomePage(_currentUser));
+            SetActiveButton("Dashboard");
+        }
+
+        // Forget the page we came from. The mouse back button would otherwise bring
+        // it back with its database closed and the wrong title above it.
+        private void ContentFrame_Navigated(object sender, NavigationEventArgs e)
+        {
+            while (ContentFrame.CanGoBack)
+                ContentFrame.RemoveBackEntry();
         }
 
 
@@ -243,7 +256,7 @@ namespace NZFTC_EmployeeSystem.Views
         }
 
         /// Updates all menu buttons to show which page is currently active
-        /// Sets Tag="Active" on the current page button to apply grey background
+        /// Sets Tag="Active" on the current page button to light the button up
 
         private void SetActiveButton(string buttonName)
         {
@@ -362,6 +375,21 @@ namespace NZFTC_EmployeeSystem.Views
 
         #region Hamburger Menu
 
+        // Below this width the pages need the room more than the menu does
+        private const double NarrowWidth = 1250;
+
+        /// <summary>
+        /// Tucks the menu away when the window gets narrow, and brings it back when there is room again
+        /// </summary>
+        private void Window_SizeChanged(object sender, SizeChangedEventArgs e)
+        {
+            bool isNarrow = e.NewSize.Width < NarrowWidth;
+            bool wasNarrow = e.PreviousSize.Width > 0 && e.PreviousSize.Width < NarrowWidth;
+
+            if (isNarrow != wasNarrow && isNarrow != _isMenuCollapsed)
+                HamburgerButton_Click(this, new RoutedEventArgs());
+        }
+
         /// <summary>
         /// Handles the hamburger button click to toggle menu collapse/expand
         /// </summary>
@@ -401,6 +429,8 @@ namespace NZFTC_EmployeeSystem.Views
         /// </summary>
         private void ShowExpandedButtons()
         {
+            BrandText.Visibility = Visibility.Visible;
+
             // Dashboard button
             DashboardButtonExpanded.Visibility = Visibility.Visible;
             DashboardButtonCollapsed.Visibility = Visibility.Collapsed;
@@ -476,6 +506,8 @@ namespace NZFTC_EmployeeSystem.Views
         /// </summary>
         private void ShowCollapsedButtons()
         {
+            BrandText.Visibility = Visibility.Collapsed;
+
             // Dashboard button
             DashboardButtonExpanded.Visibility = Visibility.Collapsed;
             DashboardButtonCollapsed.Visibility = Visibility.Visible;

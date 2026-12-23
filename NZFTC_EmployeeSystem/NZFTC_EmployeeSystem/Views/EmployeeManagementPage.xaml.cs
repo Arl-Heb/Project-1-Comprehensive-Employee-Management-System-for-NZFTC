@@ -60,6 +60,29 @@ namespace NZFTC_EmployeeSystem.Views
             }
 
             LoadDepartmentsForEdit();
+
+            // Pay, accounts and passwords belong to admins. Trainers look after training.
+            if (!IsAdmin)
+            {
+                NewEmployeeTab.Visibility = Visibility.Collapsed;
+                EditEmployeeButton.Visibility = Visibility.Collapsed;
+            }
+        }
+
+        private bool IsAdmin => _currentUser.Role == "Admin";
+
+        // Stops a create or edit that didn't come from an admin
+        private bool ConfirmAdmin()
+        {
+            if (IsAdmin) return true;
+
+            MessageBox.Show(
+                "Only administrators can create or edit employees.",
+                "Access Denied",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning
+            );
+            return false;
         }
 
         #region Employee Tab Actions
@@ -146,39 +169,33 @@ namespace NZFTC_EmployeeSystem.Views
             var actionWindow = new Window
             {
                 Title = $"Employee Actions - {employee.FullName}",
-                Width = 450,
-                Height = 300,
-                WindowStartupLocation = WindowStartupLocation.CenterScreen,
+                Width = 460,
+                SizeToContent = SizeToContent.Height,
+                Style = (Style)FindResource("AppWindow"),
+                Owner = Window.GetWindow(this),
+                WindowStartupLocation = WindowStartupLocation.CenterOwner,
                 ResizeMode = ResizeMode.NoResize
             };
 
             var stackPanel = new StackPanel
             {
-                Margin = new Thickness(30),
-                VerticalAlignment = VerticalAlignment.Center
+                Margin = new Thickness(28, 24, 28, 24)
             };
 
             var headerText = new TextBlock
             {
                 Text = $"What would you like to do with {employee.FullName}?",
-                FontSize = 15,
-                FontWeight = FontWeights.SemiBold,
+                Style = (Style)FindResource("SectionTitle"),
                 TextWrapping = TextWrapping.Wrap,
-                Margin = new Thickness(0, 0, 0, 25),
-                TextAlignment = TextAlignment.Center
+                Margin = new Thickness(0, 0, 0, 16)
             };
             stackPanel.Children.Add(headerText);
 
             var viewButton = new Button
             {
                 Content = "View Employee Details",
-                Height = 45,
                 Margin = new Thickness(0, 5, 0, 5),
-                Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(155, 89, 182)),
-                Foreground = System.Windows.Media.Brushes.White,
-                FontSize = 14,
-                FontWeight = FontWeights.SemiBold,
-                Cursor = Cursors.Hand
+                Style = (Style)FindResource("PrimaryButton")
             };
             viewButton.Click += (s, args) =>
             {
@@ -190,31 +207,21 @@ namespace NZFTC_EmployeeSystem.Views
             var editButton = new Button
             {
                 Content = "Edit Employee",
-                Height = 45,
                 Margin = new Thickness(0, 5, 0, 5),
-                Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(52, 152, 219)),
-                Foreground = System.Windows.Media.Brushes.White,
-                FontSize = 14,
-                FontWeight = FontWeights.SemiBold,
-                Cursor = Cursors.Hand
+                Style = (Style)FindResource("SecondaryButton")
             };
             editButton.Click += (s, args) =>
             {
                 actionWindow.Close();
                 LoadEmployeeForEditing(employee);
             };
-            stackPanel.Children.Add(editButton);
+            if (IsAdmin) stackPanel.Children.Add(editButton);
 
             var trainingButton = new Button
             {
                 Content = "View Training Records",
-                Height = 45,
                 Margin = new Thickness(0, 5, 0, 5),
-                Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(52, 152, 219)),
-                Foreground = System.Windows.Media.Brushes.White,
-                FontSize = 14,
-                FontWeight = FontWeights.SemiBold,
-                Cursor = Cursors.Hand
+                Style = (Style)FindResource("SecondaryButton")
             };
             trainingButton.Click += (s, args) =>
             {
@@ -231,11 +238,14 @@ namespace NZFTC_EmployeeSystem.Views
         {
             try
             {
+                // The search box shows whose records are listed, and the form is ready for them
+                TrainingSearchTextBox.Text = employee.FullName;
                 LoadTrainingRecords(employee.Id);
+                TrainingEmployeeComboBox.SelectedValue = employee.Id;
 
                 Dispatcher.BeginInvoke(new Action(() =>
                 {
-                    MainTabControl.SelectedIndex = 2;
+                    MainTabControl.SelectedItem = TrainingTab;
                 }), System.Windows.Threading.DispatcherPriority.Background);
             }
             catch (Exception ex)
@@ -274,9 +284,12 @@ namespace NZFTC_EmployeeSystem.Views
             var detailsWindow = new Window
             {
                 Title = $"Employee Details - {employee.FullName}",
-                Width = 550,
-                Height = 600,
-                WindowStartupLocation = WindowStartupLocation.CenterScreen,
+                Width = 520,
+                SizeToContent = SizeToContent.Height,
+                MaxHeight = SystemParameters.WorkArea.Height,
+                Style = (Style)FindResource("AppWindow"),
+                Owner = Window.GetWindow(this),
+                WindowStartupLocation = WindowStartupLocation.CenterOwner,
                 ResizeMode = ResizeMode.NoResize
             };
 
@@ -287,58 +300,70 @@ namespace NZFTC_EmployeeSystem.Views
 
             var stackPanel = new StackPanel
             {
-                Margin = new Thickness(30)
+                Margin = new Thickness(28, 24, 28, 24)
             };
 
             var header = new TextBlock
             {
-                Text = "Employee Information",
-                FontSize = 22,
+                Text = employee.FullName,
+                FontSize = 24,
                 FontWeight = FontWeights.Bold,
-                Margin = new Thickness(0, 0, 0, 20)
+                Margin = new Thickness(0, 0, 0, 14)
             };
             stackPanel.Children.Add(header);
 
-            void AddDetailRow(string label, string value)
+            void AddDetailRow(string label, string? value)
             {
+                var row = new Grid();
+                row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(180) });
+                row.ColumnDefinitions.Add(new ColumnDefinition());
+
                 var labelBlock = new TextBlock
                 {
                     Text = label,
-                    FontWeight = FontWeights.SemiBold,
-                    FontSize = 13,
-                    Margin = new Thickness(0, 8, 0, 3)
+                    Style = (Style)FindResource("Note")
                 };
-                stackPanel.Children.Add(labelBlock);
+                row.Children.Add(labelBlock);
 
                 var valueBlock = new TextBlock
                 {
-                    Text = value ?? "N/A",
-                    FontSize = 13,
-                    Margin = new Thickness(0, 0, 0, 5)
+                    Text = string.IsNullOrWhiteSpace(value) ? "N/A" : value,
+                    TextWrapping = TextWrapping.Wrap
                 };
-                stackPanel.Children.Add(valueBlock);
+                Grid.SetColumn(valueBlock, 1);
+                row.Children.Add(valueBlock);
+
+                stackPanel.Children.Add(new Border
+                {
+                    BorderBrush = (Brush)FindResource("Line"),
+                    BorderThickness = new Thickness(0, 1, 0, 0),
+                    Padding = new Thickness(0, 8, 0, 8),
+                    Child = row
+                });
             }
 
-            AddDetailRow("Employee ID:", employee.Id.ToString());
-            AddDetailRow("First Name:", employee.FirstName);
-            AddDetailRow("Last Name:", employee.LastName);
-            AddDetailRow("Full Name:", employee.FullName);
-            AddDetailRow("Email Address:", employee.Email);
-            AddDetailRow("Phone Number:", employee.PhoneNumber);
-            AddDetailRow("Job Title:", employee.JobTitle);
-            AddDetailRow("Department:", employee.Department?.Name);
-            AddDetailRow("Hire Date:", employee.HireDate.ToString("dd/MM/yyyy"));
-            AddDetailRow("Salary:", $"${employee.Salary:N2}");
-            AddDetailRow("Tax Rate:", $"{employee.TaxRate}%");
-            AddDetailRow("Annual Leave Balance:", $"{employee.AnnualLeaveBalance} days");
-            AddDetailRow("Sick Leave Balance:", $"{employee.SickLeaveBalance} days");
-            AddDetailRow("Status:", employee.IsActive ? "Active" : "Inactive");
+            AddDetailRow("Employee ID", employee.Id.ToString());
+            AddDetailRow("First Name", employee.FirstName);
+            AddDetailRow("Last Name", employee.LastName);
+            AddDetailRow("Email Address", employee.Email);
+            AddDetailRow("Phone Number", employee.PhoneNumber);
+            AddDetailRow("Job Title", employee.JobTitle);
+            AddDetailRow("Department", employee.Department?.Name);
+            AddDetailRow("Hire Date", employee.HireDate.ToString("d MMMM yyyy"));
+            if (IsAdmin)
+            {
+                AddDetailRow("Salary", $"${employee.Salary:N2}");
+                AddDetailRow("Tax Rate", $"{employee.TaxRate}%");
+            }
+            AddDetailRow("Annual Leave Balance", $"{employee.AnnualLeaveBalance} days");
+            AddDetailRow("Sick Leave Balance", $"{employee.SickLeaveBalance} days");
+            AddDetailRow("Status", employee.IsActive ? "Active" : "Inactive");
 
             var buttonPanel = new StackPanel
             {
                 Orientation = Orientation.Horizontal,
-                HorizontalAlignment = HorizontalAlignment.Center,
-                Margin = new Thickness(0, 25, 0, 0)
+                HorizontalAlignment = HorizontalAlignment.Right,
+                Margin = new Thickness(0, 20, 0, 0)
             };
 
             if (backAction != null)
@@ -346,14 +371,8 @@ namespace NZFTC_EmployeeSystem.Views
                 var backButton = new Button
                 {
                     Content = "Back",
-                    Width = 100,
-                    Height = 35,
-                    Margin = new Thickness(5, 0, 5, 0),
-                    Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(243, 156, 18)),
-                    Foreground = System.Windows.Media.Brushes.White,
-                    BorderThickness = new Thickness(0),
-                    FontWeight = FontWeights.SemiBold,
-                    Cursor = Cursors.Hand
+                    Margin = new Thickness(10, 0, 0, 0),
+                    Style = (Style)FindResource("SecondaryButton")
                 };
                 backButton.Click += (s, args) =>
                 {
@@ -366,14 +385,8 @@ namespace NZFTC_EmployeeSystem.Views
             var closeButton = new Button
             {
                 Content = "Close",
-                Width = 100,
-                Height = 35,
-                Margin = new Thickness(5, 0, 5, 0),
-                Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(52, 152, 219)),
-                Foreground = System.Windows.Media.Brushes.White,
-                BorderThickness = new Thickness(0),
-                FontWeight = FontWeights.SemiBold,
-                Cursor = Cursors.Hand
+                Margin = new Thickness(10, 0, 0, 0),
+                Style = (Style)FindResource("PrimaryButton")
             };
             closeButton.Click += (s, args) => detailsWindow.Close();
             buttonPanel.Children.Add(closeButton);
@@ -387,6 +400,8 @@ namespace NZFTC_EmployeeSystem.Views
 
         private void LoadEmployeeForEditing(Employee employee)
         {
+            if (!ConfirmAdmin()) return;
+
             try
             {
                 using (var db = new AppDbContext())
@@ -413,8 +428,8 @@ namespace NZFTC_EmployeeSystem.Views
                     EditPhoneTextBox.Text = _editingEmployee.PhoneNumber ?? "";
                     EditJobTitleTextBox.Text = _editingEmployee.JobTitle ?? "";
                     EditHireDatePicker.SelectedDate = _editingEmployee.HireDate;
-                    EditSalaryTextBox.Text = _editingEmployee.Salary.ToString();
-                    EditTaxRateTextBox.Text = _editingEmployee.TaxRate.ToString();
+                    EditSalaryTextBox.Text = _editingEmployee.Salary.ToString("0.##");
+                    EditTaxRateTextBox.Text = _editingEmployee.TaxRate.ToString("0.##");
                     EditAnnualLeaveTextBox.Text = _editingEmployee.AnnualLeaveBalance.ToString();
                     EditSickLeaveTextBox.Text = _editingEmployee.SickLeaveBalance.ToString();
                     EditIsActiveCheckBox.IsChecked = _editingEmployee.IsActive;
@@ -442,7 +457,7 @@ namespace NZFTC_EmployeeSystem.Views
 
                     Dispatcher.BeginInvoke(new Action(() =>
                     {
-                        MainTabControl.SelectedIndex = 1;
+                        MainTabControl.SelectedItem = EditEmployeeTab;
                     }), System.Windows.Threading.DispatcherPriority.Background);
                 }
             }
@@ -485,6 +500,8 @@ namespace NZFTC_EmployeeSystem.Views
 
         private void SaveEmployeeChanges_Click(object sender, RoutedEventArgs e)
         {
+            if (!ConfirmAdmin()) return;
+
             if (_editingEmployee == null)
             {
                 MessageBox.Show(
@@ -568,6 +585,18 @@ namespace NZFTC_EmployeeSystem.Views
             {
                 MessageBox.Show(
                     "Please enter a valid email address.",
+                    "Validation Error",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning
+                );
+                return;
+            }
+
+            // Turning off your own account would lock you out
+            if (_editingEmployee.Id == _currentUser.EmployeeId && EditIsActiveCheckBox.IsChecked != true)
+            {
+                MessageBox.Show(
+                    "You can't make your own account inactive. Another administrator has to do it.",
                     "Validation Error",
                     MessageBoxButton.OK,
                     MessageBoxImage.Warning
@@ -693,9 +722,10 @@ namespace NZFTC_EmployeeSystem.Views
                     MessageBoxImage.Information
                 );
 
-                LoadEmployees();
+                RefreshEmployees_Click(sender, e);
+                LoadEmployeesForTraining();
                 EditEmployeeTab.Visibility = Visibility.Collapsed;
-                MainTabControl.SelectedIndex = 0;
+                MainTabControl.SelectedItem = EmployeesTab;
                 _editingEmployee = null;
             }
             catch (Exception ex)
@@ -721,9 +751,15 @@ namespace NZFTC_EmployeeSystem.Views
             if (result == MessageBoxResult.Yes)
             {
                 EditEmployeeTab.Visibility = Visibility.Collapsed;
-                MainTabControl.SelectedIndex = 0;
+                MainTabControl.SelectedItem = EmployeesTab;
                 _editingEmployee = null;
             }
+        }
+
+        // Only training that is still open can be completed
+        private void TrainingGrid_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            CompleteTrainingButton.IsEnabled = TrainingGrid.SelectedItem is not Training training || training.Status != "Completed";
         }
 
         private void TrainingGrid_MouseDoubleClick(object sender, MouseButtonEventArgs e)
@@ -731,8 +767,7 @@ namespace NZFTC_EmployeeSystem.Views
             var selectedTraining = TrainingGrid.SelectedItem as Training;
             if (selectedTraining == null) return;
 
-            var detailsMessage = $"Training Details\n\n" +
-                               $"Employee: {selectedTraining.Employee?.FullName ?? "Unknown"}\n" +
+            var detailsMessage = $"Employee: {selectedTraining.Employee?.FullName ?? "Unknown"}\n" +
                                $"Training Type: {selectedTraining.TrainingType}\n" +
                                $"Status: {selectedTraining.Status}\n" +
                                $"Completed Date: {(selectedTraining.CompletedDate.HasValue ? selectedTraining.CompletedDate.Value.ToString("dd/MM/yyyy") : "Not completed")}\n" +
@@ -812,7 +847,10 @@ namespace NZFTC_EmployeeSystem.Views
                         .Include(emp => emp.Department)
                         .Where(emp => emp.FirstName.ToLower().Contains(searchText) ||
                                     emp.LastName.ToLower().Contains(searchText) ||
-                                    (emp.FirstName + " " + emp.LastName).ToLower().Contains(searchText))
+                                    (emp.FirstName + " " + emp.LastName).ToLower().Contains(searchText) ||
+                                    emp.JobTitle.ToLower().Contains(searchText) ||
+                                    emp.Email.ToLower().Contains(searchText) ||
+                                    emp.PhoneNumber.Contains(searchText))
                         .OrderBy(emp => emp.Id)
                         .ToList();
 
@@ -865,7 +903,7 @@ namespace NZFTC_EmployeeSystem.Views
                         .ToList();
 
                     var csv = new StringBuilder();
-                    csv.AppendLine("ID,First Name,Last Name,Email,Phone,Job Title,Department,Hire Date,Salary,Active");
+                    csv.AppendLine("ID,First Name,Last Name,Email,Phone,Job Title,Department,Hire Date," + (IsAdmin ? "Salary," : "") + "Active");
 
                     foreach (var emp in employees)
                     {
@@ -877,13 +915,14 @@ namespace NZFTC_EmployeeSystem.Views
                                       $"\"{CsvText.Escape(emp.JobTitle ?? "")}\"," +
                                       $"\"{CsvText.Escape(emp.Department?.Name ?? "")}\"," +
                                       $"{emp.HireDate:dd/MM/yyyy}," +
-                                      $"{emp.Salary:F2}," +
+                                      (IsAdmin ? $"{emp.Salary:F2}," : "") +
                                       $"{emp.IsActive}");
                     }
 
                     string downloadsPath = System.IO.Path.Combine(
                         Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
                         "Downloads");
+                    Directory.CreateDirectory(downloadsPath);
                     string fileName = $"Employees_{DateTime.Now:yyyyMMdd_HHmmss}.csv";
                     string fullPath = System.IO.Path.Combine(downloadsPath, fileName);
 
@@ -969,28 +1008,8 @@ namespace NZFTC_EmployeeSystem.Views
                     {
                         PieChartCanvas.Children.Clear();
 
-                        var emptyCircle = new Ellipse
-                        {
-                            Width = 260,
-                            Height = 260,
-                            Fill = new SolidColorBrush(Color.FromRgb(189, 195, 199)),
-                            Stroke = new SolidColorBrush(Color.FromRgb(149, 165, 166)),
-                            StrokeThickness = 1
-                        };
-                        Canvas.SetLeft(emptyCircle, 0);
-                        Canvas.SetTop(emptyCircle, 0);
-                        PieChartCanvas.Children.Add(emptyCircle);
-
-                        var emptyText = new TextBlock
-                        {
-                            Text = "No Data",
-                            FontSize = 18,
-                            FontWeight = FontWeights.Bold,
-                            Foreground = new SolidColorBrush(Color.FromRgb(127, 140, 141))
-                        };
-                        Canvas.SetLeft(emptyText, 130 - (emptyText.Text.Length * 4.5));
-                        Canvas.SetTop(emptyText, 125);
-                        PieChartCanvas.Children.Add(emptyText);
+                        AddPieSlice(130, 130, 120, -90, 360, ThemeColour("QuietWash"));
+                        AddChartCentre(0);
 
                         CompletedLegend.Text = "Completed: 0 (0%)";
                         PendingLegend.Text = "In Progress: 0 (0%)";
@@ -1002,9 +1021,9 @@ namespace NZFTC_EmployeeSystem.Views
                     double inProgressPercent = (double)inProgress / total * 100;
                     double notStartedPercent = (double)notStarted / total * 100;
 
-                    CompletedLegend.Text = $"Completed: {completed} ({completedPercent:F1}%)";
-                    PendingLegend.Text = $"In Progress: {inProgress} ({inProgressPercent:F1}%)";
-                    NotCompletedLegend.Text = $"Not Started: {notStarted} ({notStartedPercent:F1}%)";
+                    CompletedLegend.Text = $"Completed: {completed} ({completedPercent:0.#}%)";
+                    PendingLegend.Text = $"In Progress: {inProgress} ({inProgressPercent:0.#}%)";
+                    NotCompletedLegend.Text = $"Not Started: {notStarted} ({notStartedPercent:0.#}%)";
 
                     PieChartCanvas.Children.Clear();
 
@@ -1016,56 +1035,24 @@ namespace NZFTC_EmployeeSystem.Views
                     if (completed > 0)
                     {
                         double sweepAngle = (double)completed / total * 360;
-                        AddPieSlice(centerX, centerY, radius, startAngle, sweepAngle, Color.FromRgb(39, 174, 96));
+                        AddPieSlice(centerX, centerY, radius, startAngle, sweepAngle, ThemeColour("Teal"));
                         startAngle += sweepAngle;
                     }
 
                     if (inProgress > 0)
                     {
                         double sweepAngle = (double)inProgress / total * 360;
-                        AddPieSlice(centerX, centerY, radius, startAngle, sweepAngle, Color.FromRgb(243, 156, 18));
+                        AddPieSlice(centerX, centerY, radius, startAngle, sweepAngle, ThemeColour("Blue"));
                         startAngle += sweepAngle;
                     }
 
                     if (notStarted > 0)
                     {
                         double sweepAngle = (double)notStarted / total * 360;
-                        AddPieSlice(centerX, centerY, radius, startAngle, sweepAngle, Color.FromRgb(231, 76, 60));
+                        AddPieSlice(centerX, centerY, radius, startAngle, sweepAngle, ThemeColour("FieldLine"));
                     }
 
-                    var centerCircle = new Ellipse
-                    {
-                        Width = 90,
-                        Height = 90,
-                        Fill = Brushes.White
-                    };
-                    Canvas.SetLeft(centerCircle, centerX - 45);
-                    Canvas.SetTop(centerCircle, centerY - 45);
-                    PieChartCanvas.Children.Add(centerCircle);
-
-                    var totalText = new TextBlock
-                    {
-                        Text = total.ToString(),
-                        FontSize = 32,
-                        FontWeight = FontWeights.Bold,
-                        Foreground = new SolidColorBrush(Color.FromRgb(44, 62, 80))
-                    };
-                    totalText.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-                    Canvas.SetLeft(totalText, centerX - (totalText.DesiredSize.Width / 2));
-                    Canvas.SetTop(totalText, centerY - 22);
-                    PieChartCanvas.Children.Add(totalText);
-
-                    var totalLabel = new TextBlock
-                    {
-                        Text = "Total",
-                        FontSize = 13,
-                        FontWeight = FontWeights.SemiBold,
-                        Foreground = new SolidColorBrush(Color.FromRgb(127, 140, 141))
-                    };
-                    totalLabel.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-                    Canvas.SetLeft(totalLabel, centerX - (totalLabel.DesiredSize.Width / 2));
-                    Canvas.SetTop(totalLabel, centerY + 10);
-                    PieChartCanvas.Children.Add(totalLabel);
+                    AddChartCentre(total);
                 }
             }
             catch (Exception ex)
@@ -1079,9 +1066,53 @@ namespace NZFTC_EmployeeSystem.Views
             }
         }
 
+        private Color ThemeColour(string name) => ((SolidColorBrush)FindResource(name)).Color;
+
+        // The hole in the middle with the total in it
+        private void AddChartCentre(int total)
+        {
+            const double centerX = 130, centerY = 130;
+
+            var centerCircle = new Ellipse
+            {
+                Width = 160,
+                Height = 160,
+                Fill = Brushes.White
+            };
+            Canvas.SetLeft(centerCircle, centerX - 80);
+            Canvas.SetTop(centerCircle, centerY - 80);
+            PieChartCanvas.Children.Add(centerCircle);
+
+            var totalText = new TextBlock
+            {
+                Text = total.ToString(),
+                FontSize = 58,
+                FontWeight = FontWeights.Bold,
+                Foreground = (Brush)FindResource("Ink")
+            };
+            totalText.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            Canvas.SetLeft(totalText, centerX - (totalText.DesiredSize.Width / 2));
+            Canvas.SetTop(totalText, centerY - 50);
+            PieChartCanvas.Children.Add(totalText);
+
+            var totalLabel = new TextBlock
+            {
+                Text = "Total",
+                FontSize = 26,
+                Foreground = (Brush)FindResource("InkSoft")
+            };
+            totalLabel.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            Canvas.SetLeft(totalLabel, centerX - (totalLabel.DesiredSize.Width / 2));
+            Canvas.SetTop(totalLabel, centerY + 18);
+            PieChartCanvas.Children.Add(totalLabel);
+        }
+
         private void AddPieSlice(double centerX, double centerY, double radius, double startAngle, double sweepAngle, Color color)
         {
             if (sweepAngle <= 0) return;
+
+            // An arc that ends where it started draws nothing, so a full circle stops just short
+            sweepAngle = Math.Min(sweepAngle, 359.99);
 
             var path = new Path
             {
@@ -1199,18 +1230,25 @@ namespace NZFTC_EmployeeSystem.Views
 
         private void AddTraining_Click(object sender, RoutedEventArgs e)
         {
+            // Keep the chosen employee, so "View Training" then "Add" doesn't ask twice
+            var chosenEmployee = TrainingEmployeeComboBox.SelectedValue;
+
             TrainingTypeComboBox.SelectedIndex = 0;
             TrainingNotesTextBox.Clear();
-            TrainingEmployeeComboBox.SelectedIndex = -1;
 
             LoadEmployeesForTraining();
+            TrainingEmployeeComboBox.SelectedValue = chosenEmployee;
 
             AddTrainingPanel.Visibility = Visibility.Visible;
+            TrainingEmployeeComboBox.Focus();
         }
 
         private void CancelAddTraining_Click(object sender, RoutedEventArgs e)
         {
-            AddTrainingPanel.Visibility = Visibility.Collapsed;
+            TrainingEmployeeComboBox.SelectedIndex = -1;
+            TrainingEmployeeComboBox.Text = "";
+            TrainingTypeComboBox.SelectedIndex = 0;
+            TrainingNotesTextBox.Clear();
         }
 
         private void SaveTraining_Click(object sender, RoutedEventArgs e)
@@ -1263,8 +1301,8 @@ namespace NZFTC_EmployeeSystem.Views
                     MessageBoxImage.Information
                 );
 
-                AddTrainingPanel.Visibility = Visibility.Visible;
-                LoadAllTrainingRecords();
+                TrainingNotesTextBox.Clear();
+                RefreshTraining_Click(sender, e);
             }
             catch (Exception ex)
             {
@@ -1383,6 +1421,7 @@ namespace NZFTC_EmployeeSystem.Views
                     string downloadsPath = System.IO.Path.Combine(
                         Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
                         "Downloads");
+                    Directory.CreateDirectory(downloadsPath);
                     string fileName = $"All_Training_Records_{DateTime.Now:yyyyMMdd_HHmmss}.csv";
                     string fullPath = System.IO.Path.Combine(downloadsPath, fileName);
 
@@ -1458,9 +1497,7 @@ namespace NZFTC_EmployeeSystem.Views
 
         private void InfoButton_Click(object sender, RoutedEventArgs e)
         {
-            var infoMessage = @"Employee Management Help
-
-EMPLOYEES TAB
+            var infoMessage = @"EMPLOYEES TAB
 
 View All Employees:
 - Search employees by name, job title, email, or phone
@@ -1469,10 +1506,10 @@ View All Employees:
 
 Quick Actions Menu (Double-click employee):
 > View Details: See complete employee information
-> Edit Employee: Modify employee details
+> Edit Employee: Modify employee details (Admin only)
 > View Training: Jump to their training records
 
-EDIT EMPLOYEE TAB
+NEW EMPLOYEE TAB (ADMIN ONLY)
 
 Create New Employees:
 - Fill in all required fields (marked with *)
@@ -1496,7 +1533,7 @@ View Training:
 - Filter shows training for specific employees
 
 Add Training:
-- Click 'Add Training' button
+- Fill in the form on the right
 - Select employee from dropdown
 - Choose training type
 - Add optional notes
@@ -1520,21 +1557,21 @@ Training Types Available:
 
 Export Training:
 - Click 'Export Training Records' to save as CSV file
-- Includes all visible/filtered records
-- Opens file location after export
+- Includes every training record
+- The file is saved in your Downloads folder
 
 WORKFLOW TIPS
 
 Finding Employees:
-1. Use search box to filter by name
+1. Use search box to filter by name, job title, email or phone
 2. Grid shows real-time filtered results
 3. Click Refresh to reload all data
 
 Adding Training Quickly:
 1. Find employee in Employees tab
 2. Click 'View Training' button
-3. Click 'Add Training' (employee pre-selected)
-4. Fill in training type and save
+3. The form on the right already has the employee
+4. Choose the training type and save
 
 Completing Training:
 1. Go to Training Records tab
@@ -1543,9 +1580,9 @@ Completing Training:
 4. System marks as completed with your signature
 
 Exporting Data:
-- Use Export button on Training tab
+- Use the Export button on the Employees or Training tab
 - CSV format compatible with Excel
-- Includes all current filters
+- Always includes every record
 
 ACCESS LEVELS
 
@@ -1555,14 +1592,14 @@ Admin:
 - Can add and sign off training
 
 Workplace Trainer:
-- View all employees
+- View all employees (without their pay)
 - Add training records
 - Sign off completed training
 - Export training records
 
 Employee:
 - No access to this page
-(Employees use Employee Dashboard)
+(Employees see their own records under My Training)
 
 TROUBLESHOOTING
 
@@ -1589,6 +1626,8 @@ For additional help, contact your system administrator.";
 
         private void CreateEmployee_Click(object sender, RoutedEventArgs e)
         {
+            if (!ConfirmAdmin()) return;
+
             if (string.IsNullOrWhiteSpace(FirstNameTextBox.Text) ||
                 string.IsNullOrWhiteSpace(LastNameTextBox.Text) ||
                 string.IsNullOrWhiteSpace(EmailTextBox.Text) ||
@@ -1675,7 +1714,7 @@ For additional help, contact your system administrator.";
 
             try
             {
-                var hireDate = HireDatePicker.SelectedDate ?? DateTime.Now;
+                var hireDate = HireDatePicker.SelectedDate ?? DateTime.Today;
 
                 using (var db = new AppDbContext())
                 {
@@ -1760,7 +1799,7 @@ For additional help, contact your system administrator.";
                 );
 
                 ClearForm_Click(sender, e);
-                LoadEmployees();
+                RefreshEmployees_Click(sender, e);
                 LoadEmployeesForTraining();
             }
             catch (Exception ex)
@@ -1774,14 +1813,5 @@ For additional help, contact your system administrator.";
             }
         }
 
-        private void ViewChart(object sender, RoutedEventArgs e)
-        {
-            TrainingStatsBorder.Visibility = Visibility.Visible;
-        }
-
-        private void TrainingChartExit_Click(object sender, RoutedEventArgs e)
-        {
-            TrainingStatsBorder.Visibility = Visibility.Collapsed;
-        }
     }
 }

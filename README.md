@@ -2,7 +2,7 @@
 <a href="#what-you-can-open"><picture><source media="(max-width: 768px)" srcset="./readme/m-computer.svg"><img src="./readme/computer.svg" width="100%" alt="NZFTC staff system: an old beige computer on an office desk starts up. Someone tries five passwords from sticky notes, gets locked out for 30 seconds, finds the right password under the keyboard and signs in. Press to see what the system does."></picture></a>
 </p>
 
-A Windows app for looking after staff: pay, leave, training, holidays and complaints. It was made for a course project, for a pretend company called the New Zealand Finance and Trade Company.
+A Windows app for looking after staff: pay, leave, expenses, training, holidays and complaints. It was made for a course project, for a pretend company called the New Zealand Finance and Trade Company.
 
 ## What you can open
 
@@ -80,17 +80,30 @@ The app calls these grievances. They go from open, to in progress, to closed.
 </details>
 <!-- end of windows -->
 
+There's more in the menu once you sign in:
+
+- **Calendar** shows who's away and which days are public holidays
+- **People** is everyone's job, email and phone number
+- **News** is posts from the admins. The newest go on the dashboard
+- **Expenses** is for claiming back money, with a photo or PDF of the receipt
+- **Reports** has a year of pay, leave, expenses and training in charts
+- **Activity Log** keeps track of who changed what
+
+The bell at the top tells you when something needs you, or when your leave or a claim has been answered.
+
 ## Who can open what
 
 | | Staff | Trainer | Admin |
 |---|:---:|:---:|:---:|
 | Their own pay, leave and complaints | Yes | | Yes |
+| Calendar, people, news and their own expenses | Yes | Yes | Yes |
 | Their own training | Yes | | |
 | Holidays | See them | See them | Add and delete |
 | Staff details and training sign off | | Yes | Yes |
 | Adding and editing staff, and what they earn | | | Yes |
 | Departments | | Yes | Yes |
-| Everyone's pay, leave and complaints | | | Yes |
+| Everyone's pay, leave, expenses and complaints | | | Yes |
+| Posting news, reports and the activity log | | | Yes |
 
 ## Try it
 
@@ -105,7 +118,7 @@ You need Windows, Visual Studio 2022 and .NET 9.
 | `admin` | `admin123` | An admin |
 | `trainer` | `password123` | A workplace trainer |
 
-To go back to the starting data, delete `employee.db` from the project folder, and `company-info.json` if you changed the contact page. If something breaks, the details are in `%LOCALAPPDATA%\NZFTC\error.log`.
+To go back to the starting data, delete `employee.db` from the project folder, `company-info.json` if you changed the contact page, and the `Receipts` folder if there is one. If something breaks, the details are in `%LOCALAPPDATA%\NZFTC\error.log`.
 
 ## Working on it
 
